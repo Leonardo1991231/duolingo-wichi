@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editor de Wichí Fácil</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071b30;color:#ecf7ff;font:16px system-ui,sans-serif}header{padding:22px;background:#102941;border-bottom:1px solid #31506a}h1,h2,h3{margin:0 0 12px}main{display:grid;grid-template-columns:minmax(220px,30%) 1fr;gap:22px;padding:22px;max-width:1200px;margin:auto}section,article{background:#112541;border-radius:16px;padding:18px}button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;background:#26c7b3;color:#06252b;font-weight:650}button.secondary{background:#29435e;color:white}button:disabled{opacity:.5;cursor:wait}input,textarea{width:100%;background:#071b30;color:white;border:1px solid #416078;border-radius:8px;padding:10px;margin:5px 0 14px}label{display:block;font-weight:600}small,p{color:#b8cbdb}ul{padding:0;list-style:none}li button{width:100%;text-align:left;margin-bottom:8px}fieldset{border:1px solid #416078;border-radius:12px;margin:12px 0;padding:14px}img,video{max-width:100%;max-height:240px}audio{max-width:100%}.actions{display:flex;gap:9px;flex-wrap:wrap}.status{white-space:pre-wrap;color:#76e3d3}.preview{overflow-wrap:anywhere}@media(max-width:720px){main{grid-template-columns:1fr;padding:12px}}
+</style>
+<header><h1>Editor de Wichí Fácil</h1><small>Prepará, revisá y publicá el catálogo de aprendizaje.</small></header>
+<main>
+<section><h2>Contenido</h2><button id="nuevo">+ Nueva palabra</button><ul id="lista"></ul></section>
+<article>
+<h2 id="titulo">Nueva palabra</h2>
+<form id="form">
+<label>Palabra wichí<input id="wichi" maxlength="100" required></label>
+<label>Traducción al castellano<input id="castellano" maxlength="200" required></label>
+<label>Descripción o ejemplo<textarea id="descripcion" maxlength="1000" rows="3"></textarea></label>
+<div id="medios"></div>
+<div class="actions">
+<button type="submit" class="secondary">Guardar borrador</button>
+<button type="button" id="revisar">Vista previa</button>
+<button type="button" id="publicar" disabled>Publicar en GitHub</button>
+</div>
+</form>
+<p id="estado" class="status" role="status"></p>
+<section id="preview" class="preview" hidden></section>
+</article>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const kinds=['imagen','audio','video'];
+let published=[],drafts=[],current={},media={},reviewed=false;
+const id=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+function message(t){$('estado').textContent=t}
+async function api(path,data){
+ const r=await fetch(path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ const v=await r.json();if(!r.ok)throw Error(v.message||'No se pudo completar la operación.');return v
+}
+function dirty(){reviewed=false;$('publicar').disabled=true;$('preview').hidden=true}
+function list(){
+ const all=new Map(published.map(x=>[x.id,{...x,estado:'Publicado'}]));
+ drafts.forEach(x=>all.set(x.id,{...x,estado:'Borrador'}));
+ $('lista').replaceChildren();
+ for(const x of all.values()){
+  const li=document.createElement('li'),b=document.createElement('button');
+  b.className='secondary';b.textContent=x.wichi+' · '+x.estado;b.onclick=()=>load(x);li.append(b);$('lista').append(li)
+ }
+}
+function showMedia(k){
+ const box=$('m-'+k),v=media[k]||{};
+ box.textContent=v.name||v.url||v.asset||'Sin archivo';
+}
+function load(x){
+ current={...x};media={};kinds.forEach(k=>{media[k]=x[k]||{};$('url-'+k).value=media[k].url||'';$('file-'+k).value='';showMedia(k)});
+ for(const k of ['wichi','castellano','descripcion'])$(k).value=x[k]||'';
+ $('titulo').textContent=x.wichi?'Editar contenido':'Nueva palabra';dirty();message('')
+}
+function collect(){
+ const x={id:current.id||id()};
+ for(const k of ['wichi','castellano','descripcion'])x[k]=$(k).value.trim();
+ for(const k of kinds)if(Object.keys(media[k]||{}).length)x[k]=media[k];
+ return x
+}
+function valid(){return $('form').reportValidity()}
+function upsert(x){drafts=[...drafts.filter(d=>d.id!==x.id),x];current=x}
+for(const k of kinds){
+ const fs=document.createElement('fieldset'),legend=document.createElement('legend');
+ legend.textContent=k[0].toUpperCase()+k.slice(1);fs.append(legend);
+ const file=document.createElement('input');file.type='file';file.id='file-'+k;
+ file.accept={imagen:'.jpg,.jpeg,.png,.webp,.gif',audio:'.mp3,.wav,.m4a,.ogg,.aac',video:'.mp4,.webm,.mov'}[k];
+ file.onchange=async()=>{const f=file.files[0];if(!f)return;if(f.size>20*1024*1024){message('El archivo supera 20 MB.');file.value='';return}
+  const reader=new FileReader();reader.onload=()=>{media[k]={name:f.name,data:reader.result};$('url-'+k).value='';showMedia(k);dirty()};reader.readAsDataURL(f)};
+ const url=document.createElement('input');url.id='url-'+k;url.placeholder='O pegá un enlace HTTPS';
+ url.oninput=()=>{media[k]=url.value.trim()?{url:url.value.trim()}:{};file.value='';showMedia(k);dirty()};
+ const status=document.createElement('small');status.id='m-'+k;
+ const clear=document.createElement('button');clear.type='button';clear.className='secondary';clear.textContent='Quitar';
+ clear.onclick=()=>{media[k]={};file.value='';url.value='';showMedia(k);dirty()};
+ fs.append(file,url,status,document.createElement('br'),clear);$('medios').append(fs)
+}
+$('form').addEventListener('input',dirty);
+$('nuevo').onclick=()=>load({});
+$('form').onsubmit=async e=>{e.preventDefault();if(!valid())return;const x=collect();upsert(x);
+ try{await api('/api/drafts',drafts);list();message('Borrador guardado en este equipo.')}catch(e){message(e.message)}};
+function mediaUrl(v){return v.data||v.url||(v.asset?'/media/'+v.asset.split('/').pop():'')}
+$('revisar').onclick=()=>{if(!valid())return;const x=collect();current=x;
+ const p=$('preview');p.replaceChildren();const h=document.createElement('h2');h.textContent=x.wichi+' · '+x.castellano;p.append(h);
+ const d=document.createElement('p');d.textContent=x.descripcion;p.append(d);
+ for(const k of kinds){const src=mediaUrl(media[k]||{});if(!src)continue;
+  if(k==='video'&&/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(src)){
+   const a=document.createElement('a');a.href=src;a.target='_blank';a.rel='noopener';a.textContent='Ver video';p.append(a);continue
+  }
+  const el=document.createElement({imagen:'img',audio:'audio',video:'video'}[k]);el.src=src;if(k!=='imagen')el.controls=true;p.append(el)
+ }
+ p.hidden=false;reviewed=true;$('publicar').disabled=false;message('Revisá la vista previa antes de publicar.')
+};
+$('publicar').onclick=async()=>{if(!reviewed||!valid())return;
+ if(!confirm('Se enviará este contenido a la rama main de GitHub y se iniciará la publicación automática. ¿Continuar?'))return;
+ const x=collect();$('publicar').disabled=true;message('Publicando…');
+ try{const r=await api('/api/publish',x);message(r.message);
+  if(r.published){drafts=drafts.filter(d=>d.id!==x.id);await api('/api/drafts',drafts);
+   const v=await api('/api/catalog');published=v.published;list();load(published.find(d=>d.id===x.id)||x);message(r.message)}
+ }catch(e){message(e.message)}finally{$('publicar').disabled=!reviewed}
+};
+api('/api/catalog').then(v=>{published=v.published;drafts=v.drafts;list();load({})}).catch(e=>message(e.message));
+</script>
+</html>
