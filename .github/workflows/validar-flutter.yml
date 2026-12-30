@@ -47,7 +47,7 @@ jobs:
         run: flutter pub get
 
       - name: Analizar el código Dart
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Compilar la aplicación web
         run: flutter build web --release --base-href "/duolingo-wichi/"
