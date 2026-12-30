@@ -1,0 +1,56 @@
+name: Validar Flutter
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validar-flutter-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    name: Analizar y compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Configurar Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: '17'
+
+      - name: Instalar Flutter estable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Mostrar versiones
+        run: |
+          flutter --version
+          dart --version
+
+      - name: Descargar dependencias
+        run: flutter pub get
+
+      - name: Analizar el código Dart
+        run: flutter analyze
+
+      - name: Compilar la aplicación web
+        run: flutter build web --release --base-href "/duolingo-wichi/"
+
+      - name: Compilar APK de prueba
+        run: flutter build apk --debug
