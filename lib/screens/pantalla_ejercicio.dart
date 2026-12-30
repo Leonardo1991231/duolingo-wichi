@@ -122,11 +122,25 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
 
   Future<void> _mostrarResultadoFinal() async {
     final recompensa = _score * 10;
-    await PerfilUsuario.registrarResultado(
-      nombreModulo: widget.nombreModulo,
-      estrellasGanadas: recompensa,
-      respuestasCorrectas: _score,
-    );
+    try {
+      await PerfilUsuario.registrarResultado(
+        nombreModulo: widget.nombreModulo,
+        estrellasGanadas: recompensa,
+        respuestasCorrectas: _score,
+      );
+    } catch (error) {
+      debugPrint('No se pudo guardar el resultado de la lección: $error');
+      if (!mounted) return;
+      setState(() => _guardandoResultado = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No se pudo guardar el resultado en este dispositivo. Intentá nuevamente.',
+          ),
+        ),
+      );
+      return;
+    }
 
     if (!mounted) return;
     await showDialog<void>(
