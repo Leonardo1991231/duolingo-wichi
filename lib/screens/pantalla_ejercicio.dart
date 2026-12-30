@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 
+import '../answer_matching.dart';
 import '../models/estado_asistente.dart';
 import '../quiz_data.dart';
+import '../repaso_personalizado.dart';
 import '../widgets/zorro_asistente.dart';
 import '../widgets/ilustracion_educativa.dart';
 
@@ -57,16 +61,13 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
     return _opcionSeleccionada != null;
   }
 
-  String _normalizar(String texto) => texto
-      .toLowerCase()
-      .replaceAll(RegExp(r'[^a-z0-9áéíóúüñ]+'), ' ')
-      .trim()
-      .replaceAll(RegExp(r'\s+'), ' ');
-
   Future<void> _reproducirAudio(String url) async {
     if (url.isEmpty) return;
     try {
-      await _audioPlayer.play(UrlSource(url));
+      final fuente = url.startsWith('asset:')
+          ? AssetSource(url.substring(6))
+          : UrlSource(url);
+      await _audioPlayer.play(fuente);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -82,8 +83,11 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
     final respuesta = _pregunta.type == QuestionType.wordBank
         ? _palabrasSeleccionadas.join(' ')
         : _opcionSeleccionada!;
-    final correcta =
-        _normalizar(respuesta) == _normalizar(_pregunta.correctAnswer);
+    final correcta = respuestaAceptada(respuesta, _pregunta.correctAnswer);
+
+    unawaited(
+      RepasoPersonalizado.actual().registrar(_pregunta, correcta: correcta),
+    );
 
     setState(() {
       _respuestaComprobada = true;
@@ -106,6 +110,7 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
     if (!_respuestaComprobada || _guardandoResultado) return;
 
     if (_currentIndex < widget.preguntas.length - 1) {
+      unawaited(_audioPlayer.stop().catchError((Object _) {}));
       setState(() {
         _currentIndex++;
         _opcionSeleccionada = null;
@@ -117,7 +122,19 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
     }
 
     _guardandoResultado = true;
-    await _mostrarResultadoFinal();
+    try {
+      await _mostrarResultadoFinal();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No se pudo guardar el resultado. Intentá de nuevo.'),
+          ),
+        );
+      }
+    } finally {
+      _guardandoResultado = false;
+    }
   }
 
   Future<void> _mostrarResultadoFinal() async {
@@ -145,10 +162,7 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.star_rounded,
-                  color: Color(0xFFFFD166),
-                ),
+                const Icon(Icons.star_rounded, color: Color(0xFFFFD166)),
                 const SizedBox(width: 6),
                 Text('+$recompensa estrellas'),
               ],
@@ -186,8 +200,7 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
 
   Widget _construirOpcion(String opcion) {
     final seleccionada = _opcionSeleccionada == opcion;
-    final correcta = _respuestaComprobada &&
-        opcion == _pregunta.correctAnswer;
+    final correcta = _respuestaComprobada && opcion == _pregunta.correctAnswer;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -199,20 +212,18 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
               : () => setState(() => _opcionSeleccionada = opcion),
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            foregroundColor: correcta
-                ? const Color(0xFF87E3A4)
-                : Colors.white,
+            foregroundColor: correcta ? const Color(0xFF87E3A4) : Colors.white,
             backgroundColor: correcta
                 ? const Color(0xFF174B3B)
                 : seleccionada
-                    ? const Color(0xFF123D57)
-                    : _panel,
+                ? const Color(0xFF123D57)
+                : _panel,
             side: BorderSide(
               color: correcta
                   ? const Color(0xFF6AD98B)
                   : seleccionada
-                      ? _turquesa
-                      : Colors.white24,
+                  ? _turquesa
+                  : Colors.white24,
               width: seleccionada || correcta ? 2 : 1,
             ),
             shape: RoundedRectangleBorder(
@@ -277,7 +288,10 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(_emojiPara(opcion), style: const TextStyle(fontSize: 48)),
+                  Text(
+                    _emojiPara(opcion),
+                    style: const TextStyle(fontSize: 48),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     opcion,
@@ -323,8 +337,8 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
                         onPressed: _respuestaComprobada
                             ? null
                             : () => setState(
-                                  () => _palabrasSeleccionadas.removeAt(i),
-                                ),
+                                () => _palabrasSeleccionadas.removeAt(i),
+                              ),
                       ),
                   ],
                 ),
@@ -339,14 +353,17 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
               if (_palabrasSeleccionadas
                       .where((seleccionada) => seleccionada == palabra)
                       .length <
-                  _pregunta.wordBank.where((opcion) => opcion == palabra).length)
+                  _pregunta.wordBank
+                      .where((opcion) => opcion == palabra)
+                      .length)
                 ActionChip(
                   label: Text(palabra),
                   backgroundColor: const Color(0xFF1B4057),
                   side: const BorderSide(color: Colors.white30),
                   onPressed: _respuestaComprobada
                       ? null
-                      : () => setState(() => _palabrasSeleccionadas.add(palabra)),
+                      : () =>
+                            setState(() => _palabrasSeleccionadas.add(palabra)),
                 ),
           ],
         ),
@@ -387,7 +404,10 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
               ),
               child: const Text(
                 'COMPROBAR',
-                style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.6),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.6,
+                ),
               ),
             ),
           ),
@@ -434,7 +454,10 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
               ),
               child: const Text(
                 'CONTINUAR',
-                style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.6),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.6,
+                ),
               ),
             ),
           ],
@@ -578,9 +601,14 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
                             ),
                             if (question.audioUrl.isNotEmpty) ...[
                               const SizedBox(width: 8),
-                              const Icon(
-                                Icons.volume_up_rounded,
-                                color: Colors.white,
+                              IconButton(
+                                tooltip: 'Escuchar pronunciación',
+                                onPressed: () =>
+                                    _reproducirAudio(question.audioUrl),
+                                icon: const Icon(
+                                  Icons.volume_up_rounded,
+                                  color: Colors.white,
+                                ),
                               ),
                             ],
                           ],
@@ -589,6 +617,14 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  if (question.audioUrl.isEmpty) ...[
+                    const Text(
+                      'Audio aún no disponible para esta pregunta.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white60, fontSize: 13),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   _construirRespuestas(),
                 ],
               ),
