@@ -166,6 +166,15 @@ class PerfilUsuario {
   static bool leccionCompletada(String nombreModulo) =>
       leccionesCompletadas.contains(nombreModulo);
 
+  static const List<String> modulosDeAprendizaje = [
+    'Módulo 1: Saludos',
+    'Módulo 2: Animales del Monte',
+  ];
+
+  /// Los juegos y repasos también se guardan en el historial de actividad.
+  static int get misionesCompletadas =>
+      modulosDeAprendizaje.where(leccionCompletada).length;
+
   static int mejorPuntaje(String nombreModulo) =>
       mejoresPuntajes[nombreModulo] ?? 0;
 
