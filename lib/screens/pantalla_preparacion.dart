@@ -50,15 +50,30 @@ class _PantallaPreparacionState extends State<PantallaPreparacion> {
     }
     if (_dias == null || _guardando) return;
     setState(() => _guardando = true);
-    await PerfilUsuario.guardarPreparacion(motivo: _motivo!, diasMeta: _dias!);
-    if (!mounted) return;
-    ContextoLocalZorro.emitirEvento(
-      EventoZorro.preparationCompleted,
-    );
-    Navigator.pushReplacement<void, void>(
-      context,
-      MaterialPageRoute<void>(builder: (_) => const NavegacionPrincipal()),
-    );
+    try {
+      await PerfilUsuario.guardarPreparacion(
+        motivo: _motivo!,
+        diasMeta: _dias!,
+      );
+      if (!mounted) return;
+      ContextoLocalZorro.emitirEvento(
+        EventoZorro.preparationCompleted,
+      );
+      Navigator.pushReplacement<void, void>(
+        context,
+        MaterialPageRoute<void>(builder: (_) => const NavegacionPrincipal()),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _guardando = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'No se pudo guardar tu preparación. Revisá el espacio disponible e intentá de nuevo.',
+          ),
+        ),
+      );
+    }
   }
 
   Widget _opcion({
