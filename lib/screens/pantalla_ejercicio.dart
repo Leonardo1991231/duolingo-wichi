@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 
+import '../answer_matching.dart';
 import '../models/estado_asistente.dart';
 import '../quiz_data.dart';
 import '../widgets/zorro_asistente.dart';
@@ -57,12 +58,6 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
     return _opcionSeleccionada != null;
   }
 
-  String _normalizar(String texto) => texto
-      .toLowerCase()
-      .replaceAll(RegExp(r'[^a-z0-9áéíóúüñ]+'), ' ')
-      .trim()
-      .replaceAll(RegExp(r'\s+'), ' ');
-
   Future<void> _reproducirAudio(String url) async {
     if (url.isEmpty) return;
     try {
@@ -83,7 +78,7 @@ class _PantallaEjercicioState extends State<PantallaEjercicio> {
         ? _palabrasSeleccionadas.join(' ')
         : _opcionSeleccionada!;
     final correcta =
-        _normalizar(respuesta) == _normalizar(_pregunta.correctAnswer);
+        respuestaAceptada(respuesta, _pregunta.correctAnswer);
 
     setState(() {
       _respuestaComprobada = true;

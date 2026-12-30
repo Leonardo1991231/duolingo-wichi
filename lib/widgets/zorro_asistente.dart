@@ -261,7 +261,7 @@ class _ChatZorroState extends State<_ChatZorro> {
       case 3:
         return 'Estás en Comunidad. Acá podés explorar videos y la radio. También te puedo llevar a una lección.';
       case 4:
-        final completadas = PerfilUsuario.leccionesCompletadas.length;
+        final completadas = PerfilUsuario.misionesCompletadas;
         return 'Tu avance: $completadas de 2 misiones y ${PerfilUsuario.estrellasTotales} estrellas. ¿Vemos cuál es el próximo paso?';
       default:
         return 'Estoy acá para ayudarte a estudiar, jugar o revisar tu progreso.';
@@ -411,7 +411,7 @@ class _ChatZorroState extends State<_ChatZorro> {
         final pregunta = ContextoLocalZorro.pregunta.trim();
         return 'Pista para «$pregunta»: $consigna Pensá qué tipo de respuesta busca y descartá las opciones que no encajan. ¡Vamos paso a paso!';
       case '¿Qué me falta?':
-        final completadas = PerfilUsuario.leccionesCompletadas.length;
+        final completadas = PerfilUsuario.misionesCompletadas;
         if (completadas >= 2) {
           return 'Ya completaste las dos misiones disponibles. ¡Buen trabajo! Podés repasarlas desde Aprender o practicar en Jugar.';
         }
@@ -431,7 +431,7 @@ class _ChatZorroState extends State<_ChatZorro> {
         }
         return _explicarResultado();
       case '¿Cómo voy?':
-        final lecciones = PerfilUsuario.leccionesCompletadas.length;
+        final lecciones = PerfilUsuario.misionesCompletadas;
         final racha = PerfilUsuario.rachaVigente;
         return 'Tenés ${PerfilUsuario.estrellasTotales} estrellas y completaste $lecciones misiones. ${racha == 0 ? '¡Hoy podés empezar una racha!' : 'Llevás $racha ${racha == 1 ? 'día' : 'días'} de racha.'}';
       case 'Dame ánimo':
