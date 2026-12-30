@@ -8,6 +8,7 @@ import 'package:record/record.dart';
 import 'dart:typed_data';
 
 import '../widgets/ilustracion_educativa.dart';
+import 'pantalla_catalogo_editorial.dart';
 
 // Estructura para almacenar palabras con soporte de fotos y audios reales
 class PalabraDiccionario {
@@ -364,6 +365,13 @@ class _PantallaDiccionarioState extends State<PantallaDiccionario> {
         backgroundColor: Colors.teal,
         foregroundColor: Colors.white,
         actions: [
+          IconButton(
+            tooltip: 'Catálogo editorial',
+            icon: const Icon(Icons.collections_bookmark_rounded),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const PantallaCatalogoEditorial(),
+            )),
+          ),
           IconButton(
             tooltip: 'Sincronizar ahora',
             onPressed: _sincronizando ? null : _sincronizarAhora,
