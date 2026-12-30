@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../quiz_data.dart';
@@ -14,6 +16,8 @@ class _PantallaJuegoInfantilState extends State<PantallaJuegoInfantil> {
   int? _primerIndiceSeleccionado;
   bool _bloquearInteraccion = false;
   int _paresEncontrados = 0;
+  bool _finalizando = false;
+  Timer? _temporizadorVolteo;
 
   final List<(String, String)> _pares = [
     ('Wityan', 'Hola / Buenos días'),
@@ -37,6 +41,9 @@ class _PantallaJuegoInfantilState extends State<PantallaJuegoInfantil> {
     _primerIndiceSeleccionado = null;
     _bloquearInteraccion = false;
     _paresEncontrados = 0;
+    _finalizando = false;
+    _temporizadorVolteo?.cancel();
+    _temporizadorVolteo = null;
   }
 
   void _alTocarTarjeta(int index) {
@@ -60,7 +67,8 @@ class _PantallaJuegoInfantilState extends State<PantallaJuegoInfantil> {
       });
       if (_paresEncontrados == _tarjetas.length ~/ 2) _finalizarJuego();
     } else {
-      Future.delayed(const Duration(milliseconds: 850), () {
+      _temporizadorVolteo?.cancel();
+      _temporizadorVolteo = Timer(const Duration(milliseconds: 850), () {
         if (!mounted) return;
         setState(() {
           _tarjetas[primerIndex].estaVolteada = false;
@@ -73,11 +81,31 @@ class _PantallaJuegoInfantilState extends State<PantallaJuegoInfantil> {
   }
 
   Future<void> _finalizarJuego() async {
-    await PerfilUsuario.registrarResultado(
-      nombreModulo: 'Juego de memoria',
-      estrellasGanadas: 30,
-      respuestasCorrectas: _paresEncontrados,
-    );
+    if (_finalizando) return;
+    _finalizando = true;
+    try {
+      await PerfilUsuario.registrarResultado(
+        nombreModulo: 'Juego de memoria',
+        estrellasGanadas: 30,
+        respuestasCorrectas: _paresEncontrados,
+      );
+    } catch (error) {
+      debugPrint('No se pudo guardar el resultado del juego: $error');
+      _finalizando = false;
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'No se pudo guardar el resultado. Podés volver a intentarlo.',
+          ),
+          action: SnackBarAction(
+            label: 'Reintentar',
+            onPressed: _finalizarJuego,
+          ),
+        ),
+      );
+      return;
+    }
     if (!mounted) return;
     await showDialog<void>(
       context: context,
@@ -96,6 +124,12 @@ class _PantallaJuegoInfantilState extends State<PantallaJuegoInfantil> {
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _temporizadorVolteo?.cancel();
+    super.dispose();
   }
 
   @override
