@@ -20,6 +20,9 @@
 <button type="submit" class="secondary">Guardar borrador</button>
 <button type="button" id="revisar">Vista previa</button>
 <button type="button" id="publicar" disabled>Publicar en GitHub</button>
+<button type="button" class="secondary" id="borrar" hidden>Quitar borrador</button>
+<button type="button" class="secondary" id="retirar" hidden>Retirar del catálogo</button>
+<button type="button" class="secondary" id="reintentar">Reintentar envío a GitHub</button>
 </div>
 </form>
 <p id="estado" class="status" role="status"></p>
@@ -53,7 +56,7 @@ function showMedia(k){
 function load(x){
  current={...x};media={};kinds.forEach(k=>{media[k]=x[k]||{};$('url-'+k).value=media[k].url||'';$('file-'+k).value='';showMedia(k)});
  for(const k of ['wichi','castellano','descripcion'])$(k).value=x[k]||'';
- $('titulo').textContent=x.wichi?'Editar contenido':'Nueva palabra';dirty();message('')
+ $('titulo').textContent=x.wichi?'Editar contenido':'Nueva palabra';$('borrar').hidden=!drafts.some(d=>d.id===x.id);$('retirar').hidden=!published.some(d=>d.id===x.id);dirty();message('')
 }
 function collect(){
  const x={id:current.id||id()};
@@ -109,6 +112,18 @@ $('importar').onchange=async e=>{
   const merged=[...drafts];for(const x of items){const i=merged.findIndex(d=>d.id===x.id);if(i<0)merged.push(x);else merged[i]=x}
   await api('/api/drafts',merged);drafts=merged;list();load(items[0]);message('Borrador importado. Revisalo antes de publicar.');
  }catch(err){message(err.message)}finally{e.target.value=''}
+};
+$('borrar').onclick=async()=>{
+ if(!current.id||!confirm('¿Quitar este borrador local?'))return;
+ const next=drafts.filter(d=>d.id!==current.id);
+ try{await api('/api/drafts',next);drafts=next;list();load({});message('Borrador eliminado.')}catch(e){message(e.message)}
+};
+$('retirar').onclick=async()=>{
+ if(!current.id||!confirm('¿Retirar esta entrada de la aplicación al actualizarse desde GitHub?'))return;
+ try{const r=await api('/api/remove',{id:current.id});const v=await api('/api/catalog');published=v.published;list();load({});message(r.message)}catch(e){message(e.message)}
+};
+$('reintentar').onclick=async()=>{
+ try{const r=await api('/api/retry',{});message(r.message)}catch(e){message(e.message)}
 };
 api('/api/catalog').then(v=>{published=v.published;drafts=v.drafts;list();load({})}).catch(e=>message(e.message));
 </script>
