@@ -1,11 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:audioplayers/audioplayers.dart' hide Source;
-import 'package:image_picker/image_picker.dart';
-import 'package:record/record.dart';
-
-import 'dart:typed_data';
 
 import '../widgets/ilustracion_educativa.dart';
 import 'pantalla_catalogo_editorial.dart';
@@ -14,15 +9,8 @@ import 'pantalla_catalogo_editorial.dart';
 class PalabraDiccionario {
   final String wichi;
   final String castellano;
-  final String? audioPath; // Ruta temporal del audio grabado
-  final Uint8List? imagenBytes; // Imagen guardada como memoria de bytes directa
 
-  PalabraDiccionario({
-    required this.wichi,
-    required this.castellano,
-    this.audioPath,
-    this.imagenBytes,
-  });
+  PalabraDiccionario({required this.wichi, required this.castellano});
 }
 
 class PantallaDiccionario extends StatefulWidget {
@@ -36,15 +24,7 @@ class PantallaDiccionario extends StatefulWidget {
 
 class _PantallaDiccionarioState extends State<PantallaDiccionario> {
   // Inicialización de los controladores de hardware nativos
-  final AudioPlayer _audioPlayer = AudioPlayer();
-  final AudioRecorder _audioRecorder = AudioRecorder();
-  final ImagePicker _imagePicker = ImagePicker();
-
   // Variables de control de estado del formulario colaborativo
-  bool _isRecording = false;
-  String? _pathAudioGrabado;
-  Uint8List? _imagenSeleccionadaBytes;
-
   // Estado de publicación y sincronización en tiempo real.
   bool _publicando = false;
   bool _sincronizando = false;
@@ -65,17 +45,23 @@ class _PantallaDiccionarioState extends State<PantallaDiccionario> {
     setState(() => _sincronizando = true);
     try {
       final resultado = await FirebaseFirestore.instance
-          .collection('diccionario')
-          .orderBy('creadoEn', descending: true)
+          .collection('catalogo_editorial')
+          .where('estado', isEqualTo: 'publicado')
           .get(const GetOptions(source: Source.server));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Diccionario actualizado: ${resultado.size} palabras.')) ,
+        SnackBar(
+          content: Text('Diccionario actualizado: ${resultado.size} palabras.'),
+        ),
       );
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo conectar. Revisá internet e intentá de nuevo.')) ,
+          const SnackBar(
+            content: Text(
+              'No se pudo conectar. Revisá internet e intentá de nuevo.',
+            ),
+          ),
         );
       }
     } finally {
@@ -85,106 +71,30 @@ class _PantallaDiccionarioState extends State<PantallaDiccionario> {
 
   @override
   void dispose() {
-    _audioPlayer.dispose();
-    _audioRecorder.dispose();
     _wichiController.dispose();
     _castellanoController.dispose();
     super.dispose();
   }
 
-  // REPRODUCTOR REAL: Lee las pistas de voz almacenadas localmente
-  void _playSound(PalabraDiccionario item) async {
-    if (item.audioPath != null && item.audioPath!.isNotEmpty) {
-      try {
-        await _audioPlayer.play(DeviceFileSource(item.audioPath!));
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text("Error al reproducir el audio grabado"),
-            ),
-          );
-        }
-      }
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Esta palabra no cuenta con un audio registrado"),
-        ),
-      );
-    }
-  }
-
-  // GRABADOR REAL: Se conecta con el micrófono del navegador o celular
-  Future<void> _toggleRecording() async {
-    if (_isRecording) {
-      final path = await _audioRecorder.stop();
-      if (!mounted) return;
-
-      setState(() {
-        _isRecording = false;
-        _pathAudioGrabado = path;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("¡Grabación finalizada con éxito! 🎙️"),
-          backgroundColor: Colors.green,
-        ),
-      );
-      return;
-    }
-
-    final tienePermiso = await _audioRecorder.hasPermission();
-    if (!mounted) return;
-
-    if (!tienePermiso) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Permiso de micrófono denegado")),
-      );
-      return;
-    }
-
-    await _audioRecorder.start(
-      const RecordConfig(encoder: AudioEncoder.aacLc),
-      path: '',
-    );
-    if (!mounted) return;
-
-    setState(() {
-      _isRecording = true;
-      _pathAudioGrabado = null;
-    });
-  }
-
-  // SELECTOR REAL: Abre la galería de imágenes del dispositivo
-  Future<void> _seleccionarImagen() async {
-    final XFile? imagen = await _imagePicker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 80,
-    );
-
-    if (imagen == null || !mounted) return;
-
-    final bytes = await imagen.readAsBytes();
-    if (!mounted) return;
-
-    setState(() {
-      _imagenSeleccionadaBytes = bytes;
-    });
-  }
-
-  Future<void> _publicarPalabra(BuildContext sheetContext, StateSetter setModalState) async {
+  Future<void> _publicarPalabra(
+    BuildContext sheetContext,
+    StateSetter setModalState,
+  ) async {
     final wichi = _wichiController.text.trim();
     final castellano = _castellanoController.text.trim();
     if (wichi.isEmpty || castellano.isEmpty) {
       ScaffoldMessenger.of(sheetContext).showSnackBar(
-        const SnackBar(content: Text('Completá la palabra y su traducción.')) ,
+        const SnackBar(content: Text('Completá la palabra y su traducción.')),
       );
       return;
     }
     if (FirebaseAuth.instance.currentUser == null) {
       ScaffoldMessenger.of(sheetContext).showSnackBar(
-        const SnackBar(content: Text('Iniciá sesión desde Mi perfil para compartir una palabra.')) ,
+        const SnackBar(
+          content: Text(
+            'Iniciá sesión desde Mi perfil para compartir una palabra.',
+          ),
+        ),
       );
       return;
     }
@@ -201,18 +111,20 @@ class _PantallaDiccionarioState extends State<PantallaDiccionario> {
       );
       _wichiController.clear();
       _castellanoController.clear();
-      _pathAudioGrabado = null;
-      _imagenSeleccionadaBytes = null;
       if (!mounted || !sheetContext.mounted) return;
       setModalState(() => _publicando = false);
       Navigator.pop(sheetContext);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Palabra compartida con la comunidad.')) ,
+        const SnackBar(content: Text('Palabra compartida con la comunidad.')),
       );
     } catch (_) {
       if (sheetContext.mounted) {
         ScaffoldMessenger.of(sheetContext).showSnackBar(
-          const SnackBar(content: Text('No se pudo publicar. Revisá la conexión e intentá de nuevo.')) ,
+          const SnackBar(
+            content: Text(
+              'No se pudo publicar. Revisá la conexión e intentá de nuevo.',
+            ),
+          ),
         );
       }
     } finally {
@@ -270,66 +182,18 @@ class _PantallaDiccionarioState extends State<PantallaDiccionario> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () async {
-                              await _toggleRecording();
-                              if (context.mounted) setModalState(() {});
-                            },
-                            icon: Icon(_isRecording ? Icons.stop : Icons.mic),
-                            label: Text(
-                              _isRecording ? "Detener" : "Grabar Voz",
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: _isRecording
-                                  ? Colors.red
-                                  : Colors.grey[200],
-                              foregroundColor: _isRecording
-                                  ? Colors.white
-                                  : Colors.black87,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () async {
-                              await _seleccionarImagen();
-                              if (context.mounted) setModalState(() {});
-                            },
-                            icon: Icon(
-                              _imagenSeleccionadaBytes != null
-                                  ? Icons.check_circle
-                                  : Icons.image,
-                            ),
-                            label: Text(
-                              _imagenSeleccionadaBytes != null
-                                  ? "¡Foto Lista!"
-                                  : "Subir Ilustración",
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: _imagenSeleccionadaBytes != null
-                                  ? Colors.green
-                                  : Colors.grey[200],
-                              foregroundColor: _imagenSeleccionadaBytes != null
-                                  ? Colors.white
-                                  : Colors.black87,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                     const Text(
-                      'Las palabras se comparten en línea. Las fotos y grabaciones no se sincronizan todavía.',
+                      'Los aportes comunitarios permiten compartir palabras y traducciones. '
+                      'Las im?genes y los audios se incorporan desde el equipo editorial.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.black54, fontSize: 12),
                     ),
                     const SizedBox(height: 10),
                     const SizedBox(height: 25),
                     ElevatedButton(
-                      onPressed: _publicando ? null : () => _publicarPalabra(context, setModalState),
+                      onPressed: _publicando
+                          ? null
+                          : () => _publicarPalabra(context, setModalState),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.all(15),
                         backgroundColor: Colors.teal,
@@ -368,30 +232,38 @@ class _PantallaDiccionarioState extends State<PantallaDiccionario> {
           IconButton(
             tooltip: 'Catálogo editorial',
             icon: const Icon(Icons.collections_bookmark_rounded),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const PantallaCatalogoEditorial(),
-            )),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const PantallaCatalogoEditorial(),
+              ),
+            ),
           ),
           IconButton(
             tooltip: 'Sincronizar ahora',
             onPressed: _sincronizando ? null : _sincronizarAhora,
             icon: _sincronizando
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Icon(Icons.sync_rounded),
           ),
         ],
       ),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: FirebaseFirestore.instance
-            .collection('diccionario')
-            .orderBy('creadoEn', descending: true)
+            .collection('catalogo_editorial')
+            .where('estado', isEqualTo: 'publicado')
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('No se pudo cargar el diccionario.')) ;
+            return const Center(
+              child: Text('No se pudo cargar el diccionario.'),
+            );
           }
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator()) ;
+            return const Center(child: CircularProgressIndicator());
           }
           final documentos = snapshot.data?.docs ?? const [];
           if (documentos.isEmpty) {
@@ -425,11 +297,14 @@ class _PantallaDiccionarioState extends State<PantallaDiccionario> {
                 wichi: datos['wichi'] as String? ?? '',
                 castellano: datos['castellano'] as String? ?? '',
               );
-              final verificada = datos['verificado'] == true;
+              final verificada =
+                  datos['estado'] == 'publicado' || datos['verificado'] == true;
               return Card(
                 margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                 elevation: 3,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: ListTile(
                   leading: const CircleAvatar(
                     backgroundColor: Color(0xFFE0F2F1),
@@ -437,7 +312,11 @@ class _PantallaDiccionarioState extends State<PantallaDiccionario> {
                   ),
                   title: Text(
                     palabra.wichi,
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.teal),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.teal,
+                    ),
                   ),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -445,8 +324,13 @@ class _PantallaDiccionarioState extends State<PantallaDiccionario> {
                       Text(palabra.castellano),
                       const SizedBox(height: 4),
                       Text(
-                        verificada ? 'Verificada' : 'Aporte comunitario · no verificado',
-                        style: TextStyle(color: verificada ? Colors.green : Colors.black54, fontSize: 12),
+                        verificada
+                            ? 'Verificada'
+                            : 'Aporte comunitario · no verificado',
+                        style: TextStyle(
+                          color: verificada ? Colors.green : Colors.black54,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),

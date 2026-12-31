@@ -1,5 +1,18 @@
 {
   "projects": {
     "default": "wichi-facil"
-  }
+  },
+  "targets": {
+    "wichi-facil": {
+      "hosting": {
+        "app": [
+          "wichi-facil"
+        ],
+        "panel": [
+          "panel-wichi"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }

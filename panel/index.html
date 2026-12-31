@@ -1,0 +1,115 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wichí Fácil · Panel editorial</title><style>
+:root{--bg:#081827;--card:#102b40;--card2:#15364d;--line:#28506a;--text:#eef8fc;--muted:#a8c1d0;--mint:#4de0c1;--orange:#ffc36a;--red:#ff8585}*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#071522,#0b2639);color:var(--text);font:15px system-ui,Segoe UI,sans-serif}button,input,textarea,select{font:inherit}button{border:0;border-radius:9px;padding:10px 14px;background:var(--mint);color:#06251f;font-weight:700;cursor:pointer}button.alt{background:#294b63;color:white}button.danger{background:#6c3440;color:white}button:disabled{opacity:.5;cursor:not-allowed}.hidden{display:none!important}.top{display:flex;justify-content:space-between;align-items:center;padding:17px 24px;background:#0d2437;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}.brand{font-weight:800;font-size:20px}.brand span{color:var(--mint)}.wrap{max-width:1400px;margin:auto;padding:24px}.login{max-width:520px;margin:10vh auto;background:var(--card);padding:32px;border:1px solid var(--line);border-radius:18px;text-align:center}.layout{display:grid;grid-template-columns:220px 1fr;gap:20px}.side,.panel,.stat{background:var(--card);border:1px solid var(--line);border-radius:15px}.side{padding:12px;height:max-content}.nav{display:block;width:100%;text-align:left;margin:5px 0;background:transparent;color:var(--text)}.nav.active,.nav:hover{background:var(--card2);color:var(--mint)}.content{min-width:0}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.head h1{margin:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat{padding:18px}.stat b{font-size:27px;display:block}.muted,small{color:var(--muted)}.panel{padding:18px;margin-bottom:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:12px}.field label{display:block;margin-bottom:5px;color:var(--muted)}input,textarea,select{width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:#071a29;color:var(--text)}textarea{min-height:85px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mint)}.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#23485d;color:#b9f6e9;font-size:12px}.notice{padding:12px;border-radius:9px;background:#18394b;color:#d9f8f1;margin:12px 0;white-space:pre-wrap}.error{background:#492b35;color:#ffdada}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.right{margin-left:auto}a{color:var(--mint)}@media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:12px}.top{padding:14px}.grid{grid-template-columns:1fr}}@media(max-width:460px){.stats{grid-template-columns:1fr 1fr}.head{align-items:flex-start;flex-direction:column}}
+</style></head><body>
+<header class="top"><div class="brand">WICHÍ <span>FÁCIL</span> · PANEL</div><div><span id="who" class="muted"></span> <button id="logout" class="alt hidden">Salir</button></div></header>
+<section id="login" class="login"><h1>Panel editorial</h1><p class="muted">Acceso exclusivo para el equipo autorizado.</p><button id="loginBtn">Ingresar con Google</button><p id="loginMsg" class="muted"></p></section>
+<main id="app" class="wrap hidden"><div class="layout"><aside class="side"><button class="nav active" data-page="inicio">▦ Resumen</button><button class="nav" data-page="diccionario">📖 Diccionario</button><button class="nav" data-page="aportes">Aportes comunitarios</button><button class="nav" data-page="videos">▶ Videos pendientes</button><button class="nav" data-page="usuarios">👥 Permisos</button><button class="nav" data-page="historial">◷ Historial</button></aside><section class="content"><div id="message"></div><div id="inicio" class="page"><div class="head"><h1>Resumen editorial</h1><span class="pill">Conectado a Firestore</span></div><div class="stats"><div class="stat"><span class="muted">Palabras</span><b id="nWords">—</b></div><div class="stat"><span class="muted">Videos pendientes</span><b id="nPending">—</b></div><div class="stat"><span class="muted">Videos publicados</span><b id="nPublished">—</b></div><div class="stat"><span class="muted">Usuarios con rol</span><b id="nRoles">—</b></div></div><div class="panel"><h2>Estado del panel</h2><p>Las operaciones se guardan en Firestore. Los archivos multimedia se agregan mediante enlaces HTTPS; este panel no utiliza Firebase Storage ni requiere Blaze.</p><p class="muted">Las propuestas comunitarias permanecen pendientes hasta que un revisor o administrador las apruebe.</p></div></div>
+<div id="diccionario" class="page hidden"><div class="head"><h1>Diccionario</h1><button id="newWord">+ Nueva palabra</button></div><div class="panel"><div class="grid"><div class="field"><label>Palabra en wichí</label><input id="wWichi" maxlength="100"></div><div class="field"><label>Traducción al castellano</label><input id="wCast" maxlength="200"></div><div class="field"><label>Variante</label><input id="wVar" value="Dragones" maxlength="80"></div><div class="field"><label>Imagen · enlace HTTPS</label><input id="wImage" placeholder="https://..."></div><div class="field"><label>Audio · enlace HTTPS</label><input id="wAudio" placeholder="https://..."></div><div class="field"><label>Video · enlace HTTPS o YouTube</label><input id="wVideo" placeholder="https://..."></div></div><div class="field"><label>Descripción / ejemplo</label><textarea id="wDesc"></textarea></div><div class="actions"><button id="saveWord">Guardar palabra</button><button id="cancelWord" class="alt">Limpiar</button><span id="editId" class="muted"></span></div></div><div class="panel tablewrap"><table><thead><tr><th>Wichí</th><th>Castellano</th><th>Variante</th><th>Imagen</th><th>Acciones</th></tr></thead><tbody id="words"></tbody></table></div></div>
+
+<div id="aportes" class="page hidden">
+  <div class="head">
+    <h1>Aportes comunitarios</h1>
+    <button id="refreshProposals" class="alt">Actualizar</button>
+  </div>
+  <div class="panel">
+    <p class="muted">Revisa las palabras enviadas por estudiantes. Al aprobarlas, se incorporan al catalogo publico.</p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Wichi</th><th>Castellano</th><th>Variante</th><th>Fecha</th><th>Acciones</th></tr>
+        </thead>
+        <tbody id="proposalRows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div id="videos" class="page hidden"><div class="head"><h1>Moderación de videos</h1><button id="refreshVideos" class="alt">Actualizar</button></div><div class="panel tablewrap"><table><thead><tr><th>Título</th><th>Docente / autor</th><th>Estado</th><th>Enlace</th><th>Acciones</th></tr></thead><tbody id="videoRows"></tbody></table></div></div>
+<div id="usuarios" class="page hidden"><div class="head"><h1>Permisos del equipo</h1></div><div class="panel"><p>Para asignar un rol, ingresá el UID exacto de Firebase Authentication. Solo un administrador puede cambiar permisos.</p><div class="grid"><div class="field"><label>UID del usuario</label><input id="roleUid" placeholder="UID de Firebase"></div><div class="field"><label>Rol</label><select id="roleName"><option value="editor">Editor</option><option value="revisor">Revisor</option><option value="colaborador">Colaborador</option><option value="admin">Administrador</option><option value="estudiante">Estudiante</option></select></div></div><div class="actions"><button id="saveRole">Guardar permiso</button></div></div><div class="panel tablewrap"><table><thead><tr><th>UID</th><th>Rol</th><th>Acción</th></tr></thead><tbody id="roleRows"></tbody></table></div></div>
+<div id="historial" class="page hidden"><div class="head"><h1>Historial de actividad</h1></div><div class="panel tablewrap"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead><tbody id="auditRows"></tbody></table></div></div>
+</section></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script><script>
+// Configuración pública del proyecto Wichí Fácil. Las reglas de Firestore protegen los datos.
+const firebaseConfig={apiKey:'AIzaSyCZ0hdKKf5SGFq-JLBAm1icgBT1l646sxc',authDomain:'wichi-facil.firebaseapp.com',projectId:'wichi-facil',storageBucket:'wichi-facil.firebasestorage.app',messagingSenderId:'1891824905',appId:'1:1891824905:web:c8826255fa394b74c80fd8'};
+firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();let me=null,role=null,editing=null,wordsCache=[],videosCache=[],rolesCache=[],proposalsCache=[];const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));function msg(t,bad=false){$('message').innerHTML=`<div class="notice ${bad?'error':''}">${esc(t)}</div>`}function isAdmin(){return role==='admin'}function canEdit(){return ['admin','editor'].includes(role)}function canReview(){return ['admin','revisor'].includes(role)}function audit(action,detail){return db.collection('panel_auditoria').add({uid:me.uid,email:me.email||'',accion:action,detalle:detail,fecha:firebase.firestore.FieldValue.serverTimestamp()})}
+$('loginBtn').onclick=async()=>{try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){$('loginMsg').textContent=e.message}};$('logout').onclick=()=>auth.signOut();auth.onAuthStateChanged(async u=>{me=u;if(!u){$('login').classList.remove('hidden');$('app').classList.add('hidden');$('logout').classList.add('hidden');$('who').textContent='';return}try{const d=await db.collection('panel_roles').doc(u.uid).get();role=d.exists?d.data().rol:null;if(!role||!['admin','editor','revisor','colaborador','estudiante'].includes(role)){await auth.signOut();$('loginMsg').textContent='Tu cuenta no tiene autorización para ingresar al panel. Solicitá al administrador que te asigne un rol.';return}$('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');$('who').textContent=(u.displayName||u.email)+' · '+role;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('hidden',b.dataset.page==='usuarios'&&!isAdmin()));document.querySelectorAll('[data-page="aportes"]').forEach(b=>b.classList.toggle('hidden',!canReview()));if(!canEdit())$('newWord').classList.add('hidden');if(!isAdmin())$('saveRole').disabled=true;await refreshAll()}catch(e){msg(e.message,true)}});
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.page));});async function refreshAll(){await Promise.all([loadWords(),loadVideos(),loadProposals(),loadRoles(),loadAudit()])}async function loadWords(){let q=db.collection('catalogo_editorial');if(!canEdit()&&role!=='revisor')q=q.where('estado','==','publicado');const s=await q.orderBy('wichi').get();wordsCache=s.docs.map(d=>({id:d.id,...d.data()}));$('nWords').textContent=wordsCache.length;$('words').innerHTML=wordsCache.map(x=>`<tr><td>${esc(x.wichi)}</td><td>${esc(x.castellano)}</td><td>${esc(x.variante)}</td><td>${x.imagen?.url ? `<img src="${esc(x.imagen.url)}" alt="Imagen" style="width:65px;height:65px;object-fit:cover;border-radius:8px" onerror="this.style.display=''none''">` : "Sin imagen"}</td><td><button class="alt" data-edit="${esc(x.id)}">Editar</button> <button class="danger" data-del="${esc(x.id)}">Retirar</button></td></tr>`).join('')||'<tr><td colspan="5">Todavía no hay palabras publicadas.</td></tr>';document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editWord(b.dataset.edit));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteWord(b.dataset.del));if(!canEdit())document.querySelectorAll('[data-edit],[data-del]').forEach(b=>b.disabled=true)}function resetWord(){editing=null;['wWichi','wCast','wVar','wImage','wAudio','wVideo','wDesc'].forEach(i=>$(i).value='');$('wVar').value='Dragones';$('editId').textContent=''}$('newWord').onclick=resetWord;$('cancelWord').onclick=resetWord;function editWord(id){const x=wordsCache.find(a=>a.id===id);if(!x)return;editing=id;$('wWichi').value=x.wichi||'';$('wCast').value=x.castellano||'';$('wVar').value=x.variante||'Dragones';$('wImage').value=x.imagen?.url||'';$('wAudio').value=x.audio?.url||'';$('wVideo').value=x.video?.url||'';$('wDesc').value=x.descripcion||'';$('editId').textContent='Editando '+id}function secureUrl(v){if(!v)return null;const u=new URL(v);if(u.protocol!=='https:')throw Error('Los medios deben usar enlaces HTTPS.');return {url:u.href}}$('saveWord').onclick=async()=>{if(!canEdit())return msg('No tenés permiso para editar.',true);try{const w=$('wWichi').value.trim(),c=$('wCast').value.trim();if(!w||!c)throw Error('Completá la palabra y su traducción.');const data={wichi:w,castellano:c,variante:$('wVar').value.trim()||'Dragones',descripcion:$('wDesc').value.trim(),imagen:secureUrl($('wImage').value.trim()),audio:secureUrl($('wAudio').value.trim()),video:secureUrl($('wVideo').value.trim()),estado:'publicado',actualizadoEn:firebase.firestore.FieldValue.serverTimestamp(),actualizadoPor:me.uid};const ref=editing?db.collection('catalogo_editorial').doc(editing):db.collection('catalogo_editorial').doc();if(!editing)data.creadoEn=firebase.firestore.FieldValue.serverTimestamp();await ref.set(data,{merge:true});await audit(editing?'editar_palabra':'crear_palabra',w);resetWord();await loadWords();msg('Palabra guardada correctamente.');}catch(e){msg(e.message,true)}};async function deleteWord(id){if(!canEdit()||!confirm('¿Retirar esta palabra del catálogo de estudiantes?'))return;try{await db.collection('catalogo_editorial').doc(id).update({estado:'retirado',actualizadoEn:firebase.firestore.FieldValue.serverTimestamp(),actualizadoPor:me.uid});await audit('retirar_palabra',id);await loadWords();msg('Entrada retirada.')}catch(e){msg(e.message,true)}}
+
+async function loadProposals(){
+  const q=await db.collection('diccionario').where('verificado','==',false).get();
+  proposalsCache=q.docs.map(d=>({id:d.id,...d.data()}));
+  proposalsCache.sort((a,b)=>{
+    const ta=a.creadoEn?.toMillis?.()||0;
+    const tb=b.creadoEn?.toMillis?.()||0;
+    return ta-tb;
+  });
+  $('proposalRows').innerHTML=proposalsCache.map(x=>`
+    <tr>
+      <td>${esc(x.wichi)}</td>
+      <td>${esc(x.castellano)}</td>
+      <td>${esc(x.variante||'Dragones')}</td>
+      <td>${esc(x.creadoEn?.toDate?.().toLocaleString('es-AR')||'?')}</td>
+      <td>
+        <button data-proposal-approve="${esc(x.id)}">Aprobar</button>
+        <button class="danger" data-proposal-reject="${esc(x.id)}">Rechazar</button>
+      </td>
+    </tr>`).join('')||'<tr><td colspan="5">No hay aportes pendientes.</td></tr>';
+  document.querySelectorAll('[data-proposal-approve]').forEach(b=>{
+    b.onclick=()=>moderateProposal(b.dataset.proposalApprove,'publicado');
+  });
+  document.querySelectorAll('[data-proposal-reject]').forEach(b=>{
+    b.onclick=()=>moderateProposal(b.dataset.proposalReject,'rechazado');
+  });
+  if(!canReview()){
+    document.querySelectorAll('[data-proposal-approve],[data-proposal-reject]').forEach(b=>b.disabled=true);
+  }
+}
+async function moderateProposal(id,state){
+  if(!canReview())return msg('No tenes permiso para moderar aportes.',true);
+  const proposal=proposalsCache.find(x=>x.id===id);
+  if(!proposal)return msg('La propuesta ya no esta disponible. Actualiza la lista.',true);
+  if(!confirm(state==='publicado'?'Aprobar y publicar esta palabra en el diccionario?':'Rechazar esta propuesta?'))return;
+  try{
+    const batch=db.batch();
+    const source=db.collection('diccionario').doc(id);
+    const auditRef=db.collection('panel_auditoria').doc();
+    if(state==='publicado'){
+      const target=db.collection('catalogo_editorial').doc();
+      batch.set(target,{
+        wichi:proposal.wichi,
+        castellano:proposal.castellano,
+        variante:proposal.variante||'Dragones',
+        descripcion:'',
+        imagen:null,
+        audio:null,
+        video:null,
+        estado:'publicado',
+        creadoEn:firebase.firestore.FieldValue.serverTimestamp(),
+        aprobadoDesde:id,
+        aprobadoPor:me.uid
+      });
+    }
+    batch.update(source,{
+      verificado:true,
+      estado:state,
+      moderadoPor:me.uid,
+      moderadoEn:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    batch.set(auditRef,{
+      uid:me.uid,
+      email:me.email||'',
+      accion:state==='publicado'?'aprobar_aporte':'rechazar_aporte',
+      detalle:proposal.wichi+' - '+proposal.castellano,
+      fecha:firebase.firestore.FieldValue.serverTimestamp()
+    });
+    await batch.commit();
+    await loadProposals();
+    if(state==='publicado')await loadWords();
+    msg(state==='publicado'?'Palabra aprobada e incorporada al catalogo publico.':'Propuesta rechazada correctamente.');
+  }catch(e){
+    msg('No se pudo moderar la propuesta: '+e.message,true);
+  }
+}
+$('refreshProposals').onclick=loadProposals;
+async function loadVideos(){let q=db.collection('videos_docentes');if(!canReview())q=q.where('estado','==','publicado');const s=await q.get();videosCache=s.docs.map(d=>({id:d.id,...d.data()}));const pending=videosCache.filter(x=>x.estado==='pendiente'),published=videosCache.filter(x=>x.estado==='publicado');$('nPending').textContent=pending.length;$('nPublished').textContent=published.length;$('videoRows').innerHTML=videosCache.map(x=>`<tr><td>${esc(x.titulo)}</td><td>${esc(x.docente||x.autorUid)}</td><td>${esc(x.estado)}</td><td><a href="${esc(x.videoUrl)}" target="_blank" rel="noopener">Abrir</a></td><td>${x.estado==='pendiente'?`<button data-approve="${esc(x.id)}">Aprobar</button> <button class="danger" data-reject="${esc(x.id)}">Rechazar</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="5">No hay propuestas.</td></tr>';document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>moderate(b.dataset.approve,'publicado'));document.querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>moderate(b.dataset.reject,'rechazado'));if(!canReview())document.querySelectorAll('[data-approve],[data-reject]').forEach(b=>b.disabled=true)}async function moderate(id,state){if(!canReview())return;try{await db.collection('videos_docentes').doc(id).update({estado:state,moderadoPor:me.uid,moderadoEn:firebase.firestore.FieldValue.serverTimestamp()});await audit(state==='publicado'?'aprobar_video':'rechazar_video',id);await loadVideos();msg('La propuesta fue '+state+'.')}catch(e){msg(e.message,true)}}$('refreshVideos').onclick=loadVideos;
+async function loadRoles(){if(!isAdmin())return;const s=await db.collection('panel_roles').get();rolesCache=s.docs.map(d=>({uid:d.id,...d.data()}));$('nRoles').textContent=rolesCache.length;$('roleRows').innerHTML=rolesCache.map(x=>`<tr><td>${esc(x.uid)}</td><td>${esc(x.rol)}</td><td><button class="danger" data-rm="${esc(x.uid)}">Quitar</button></td></tr>`).join('')||'<tr><td colspan="3">Sin roles.</td></tr>';document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(b.dataset.rm===me.uid)return msg('No podés quitarte tu propio rol desde esta pantalla.',true);if(!confirm('¿Quitar el acceso a este usuario?'))return;try{await db.collection('panel_roles').doc(b.dataset.rm).delete();await audit('quitar_rol',b.dataset.rm);loadRoles()}catch(e){msg(e.message,true)}})}$('saveRole').onclick=async()=>{if(!isAdmin())return;const uid=$('roleUid').value.trim(),rol=$('roleName').value;if(!uid)return msg('Ingresá un UID.',true);try{await db.collection('panel_roles').doc(uid).set({rol,actualizadoEn:firebase.firestore.FieldValue.serverTimestamp(),actualizadoPor:me.uid});await audit('asignar_rol',uid+' → '+rol);$('roleUid').value='';await loadRoles();msg('Permiso actualizado.')}catch(e){msg(e.message,true)}};async function loadAudit(){if(!isAdmin()){$('auditRows').innerHTML='<tr><td colspan="5">El historial está disponible solo para administradores.</td></tr>';return}const s=await db.collection('panel_auditoria').orderBy('fecha','desc').limit(100).get();$('auditRows').innerHTML=s.docs.map(d=>{const x=d.data();return `<tr><td>${x.fecha?.toDate?.().toLocaleString('es-AR')||'—'}</td><td>${esc(x.email||x.uid)}</td><td>${esc(x.accion)}</td><td>${esc(x.detalle)}</td></tr>`}).join('')||'<tr><td colspan="5">Todavía no hay actividad.</td></tr>'}
+</script></body></html>

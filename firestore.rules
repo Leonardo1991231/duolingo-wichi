@@ -1,52 +1,75 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /usuarios/{userId} {
-      allow read, create, update, delete: if request.auth != null
-        && request.auth.uid == userId;
+    function signed() { return request.auth != null; }
+    function role() {
+      return signed() && exists(/databases/$(database)/documents/panel_roles/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/panel_roles/$(request.auth.uid)).data.rol : '';
     }
+    function admin() { return signed() && role() == 'admin'; }
+    function editor() { return signed() && (role() == 'admin' || role() == 'editor'); }
+    function reviewer() { return signed() && (role() == 'admin' || role() == 'revisor'); }
+
+    // Progreso de estudiantes: se conserva el acceso individual existente.
+    match /usuarios/{userId} {
+      allow read, create, update, delete: if signed() && request.auth.uid == userId;
+    }
+
+    // Aportes del diccionario: los estudiantes pueden enviar propuestas no verificadas.
+    // El equipo editorial puede revisar y mantener las entradas existentes.
     match /diccionario/{palabraId} {
       allow read: if true;
-      allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly([
-          'wichi', 'castellano', 'variante', 'creadoEn', 'verificado'
-        ])
-        && request.resource.data.keys().hasAll([
-          'wichi', 'castellano', 'variante', 'creadoEn', 'verificado'
-        ])
-        && request.resource.data.wichi is string
-        && request.resource.data.wichi.size() > 0
-        && request.resource.data.wichi.size() <= 100
-        && request.resource.data.castellano is string
-        && request.resource.data.castellano.size() > 0
-        && request.resource.data.castellano.size() <= 200
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['wichi','castellano','variante','creadoEn','verificado'])
+        && request.resource.data.keys().hasAll(['wichi','castellano','variante','creadoEn','verificado'])
+        && request.resource.data.wichi is string && request.resource.data.wichi.size() > 0 && request.resource.data.wichi.size() <= 100
+        && request.resource.data.castellano is string && request.resource.data.castellano.size() > 0 && request.resource.data.castellano.size() <= 200
         && request.resource.data.variante == 'Dragones'
-        && request.resource.data.creadoEn == request.time
-        && request.resource.data.verificado == false;
-      allow update, delete: if false;
+        && request.resource.data.creadoEn == request.time && request.resource.data.verificado == false;
+      allow update, delete: if editor() || reviewer();
     }
+
+    // Catálogo que consume la app. Solo entradas publicadas se muestran a estudiantes.
+    match /catalogo_editorial/{wordId} {
+      allow read: if resource.data.estado == 'publicado' || editor() || reviewer();
+      allow create, update: if (editor() || reviewer())
+        && request.resource.data.wichi is string && request.resource.data.wichi.size() > 0 && request.resource.data.wichi.size() <= 100
+        && request.resource.data.castellano is string && request.resource.data.castellano.size() > 0 && request.resource.data.castellano.size() <= 200
+        && request.resource.data.estado in ['publicado','retirado'];
+      allow delete: if admin();
+    }
+
+    // Propuestas de videos: el autor crea pendientes; revisores/admin moderan.
     match /videos_docentes/{videoId} {
-      allow read: if resource.data.estado == 'publicado';
-      allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly([
-          'titulo', 'descripcion', 'videoUrl', 'docente', 'autorUid', 'estado', 'creadoEn'
-        ])
-        && request.resource.data.titulo is string
-        && request.resource.data.titulo.size() > 0
-        && request.resource.data.titulo.size() <= 90
-        && request.resource.data.descripcion is string
-        && request.resource.data.descripcion.size() <= 240
-        && request.resource.data.docente is string
-        && request.resource.data.docente.size() > 0
-        && request.resource.data.docente.size() <= 120
-        && request.resource.data.autorUid == request.auth.uid
-        && request.resource.data.estado == 'pendiente'
+      allow read: if resource.data.estado == 'publicado' || reviewer();
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['titulo','descripcion','videoUrl','docente','autorUid','estado','creadoEn'])
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() > 0 && request.resource.data.titulo.size() <= 90
+        && request.resource.data.descripcion is string && request.resource.data.descripcion.size() <= 240
+        && request.resource.data.docente is string && request.resource.data.docente.size() > 0 && request.resource.data.docente.size() <= 120
+        && request.resource.data.autorUid == request.auth.uid && request.resource.data.estado == 'pendiente'
         && request.resource.data.creadoEn == request.time
-        && request.resource.data.videoUrl is string
-        && request.resource.data.videoUrl.size() <= 600
+        && request.resource.data.videoUrl is string && request.resource.data.videoUrl.size() <= 600
         && (request.resource.data.videoUrl.matches('https://(www[.])?youtube[.]com/.*')
           || request.resource.data.videoUrl.matches('https://(www[.])?youtu[.]be/.*')
           || request.resource.data.videoUrl.matches('https://m[.]youtube[.]com/.*'));
+      allow update: if reviewer()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado','moderadoPor','moderadoEn'])
+        && request.resource.data.estado in ['publicado','rechazado'];
+      allow delete: if admin();
+    }
+
+    // Roles: cada usuario solo puede consultar su propio rol; solo administradores gestionan roles.
+    match /panel_roles/{userId} {
+      allow read: if signed() && (request.auth.uid == userId || admin());
+      allow create, update: if admin() && request.resource.data.rol in ['admin','editor','revisor','colaborador','estudiante'];
+      allow delete: if admin() && userId != request.auth.uid;
+    }
+
+    // Auditoría: equipo autenticado puede registrar acciones; solo admin consulta historial.
+    match /panel_auditoria/{eventId} {
+      allow create: if signed() && (role() in ['admin','editor','revisor','colaborador']);
+      allow read: if admin();
       allow update, delete: if false;
     }
   }
