@@ -77,13 +77,31 @@ def prepare_entry(raw):
     return entry
 
 
-def publish(raw):
+def check_workspace():
     if git("branch", "--show-current") != "main":
         raise ValueError("Abrí una copia del repositorio en la rama main para publicar.")
     if git("diff", "--cached", "--name-only"):
         raise ValueError("Hay cambios preparados en Git. Guardalos antes de publicar.")
     if git("status", "--porcelain", "--", "assets/editorial"):
         raise ValueError("Hay cambios locales en el catálogo. Guardalos antes de publicar.")
+
+
+def send_changes(message):
+    if git("diff", "--cached", "--name-only"):
+        git("commit", "-m", message)
+    return push_changes()
+
+
+def push_changes():
+    try:
+        git("push", "origin", "HEAD:main")
+    except ValueError as error:
+        return {"published": False, "message": "Guardado en Git local. No se pudo enviar a GitHub. Reintentá el envío. " + str(error)}
+    return {"published": True, "message": "Enviado a GitHub. La publicación automática está en marcha."}
+
+
+def publish(raw):
+    check_workspace()
     entry = prepare_entry(raw)
     files = entry.pop("_files", {})
     catalog = read_json(CATALOG)
@@ -97,13 +115,18 @@ def publish(raw):
         (MEDIA / name).write_bytes(data)
     write_json(CATALOG, catalog)
     git("add", "--", "assets/editorial/catalogo.json", *["assets/editorial/media/" + name for name in files])
-    if git("diff", "--cached", "--name-only"):
-        git("commit", "-m", "Publicar contenido editorial")
-    try:
-        git("push", "origin", "HEAD:main")
-    except ValueError as error:
-        return {"published": False, "message": "Guardado en Git local. No se pudo enviar a GitHub. Reintentá publicar para volver a enviar. " + str(error)}
-    return {"published": True, "message": "Enviado a GitHub. La publicación automática está en marcha."}
+    return send_changes("Publicar contenido editorial")
+
+
+def remove_entry(entry_id):
+    check_workspace()
+    catalog = read_json(CATALOG)
+    remaining = [item for item in catalog if item.get("id") != entry_id]
+    if len(remaining) == len(catalog):
+        raise ValueError("La entrada ya no está en el catálogo.")
+    write_json(CATALOG, remaining)
+    git("add", "--", "assets/editorial/catalogo.json")
+    return send_changes("Retirar entrada del catálogo editorial")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -137,6 +160,11 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/drafts" and isinstance(data, list):
                 write_json(DRAFT, data)
                 return self.send(200, {"message": "Borradores guardados."})
+            if self.path == "/api/remove" and isinstance(data, dict):
+                return self.send(200, remove_entry(data.get("id")))
+            if self.path == "/api/retry" and data == {}:
+                check_workspace()
+                return self.send(200, push_changes())
             if self.path == "/api/publish" and isinstance(data, dict):
                 return self.send(200, publish(data))
             self.send(404, {"message": "No encontrado."})

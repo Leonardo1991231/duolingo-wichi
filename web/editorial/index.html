@@ -9,7 +9,8 @@
 <header><h1>Preparar contenido</h1><p>Wichí Fácil · Borradores en este dispositivo</p></header>
 <main>
 <p>Prepará una entrada y exportala para que el editor la revise. Esta página guarda los borradores en este navegador. La publicación se realiza desde el editor de la computadora.</p>
-<section><h2>Mis borradores</h2><div id="lista"></div><button class="alt" id="nuevo">Nueva entrada</button></section>
+<section><h2>Mis borradores</h2><div id="lista"></div><button class="alt" id="nuevo">Nueva entrada</button>
+<button class="alt" id="borrar" hidden>Eliminar borrador</button></section>
 <section>
 <h2 id="titulo">Nueva entrada</h2>
 <form id="form">
@@ -56,7 +57,7 @@ async function refresh(){
 function load(x){
  current={...x};media={};for(const k of ['wichi','castellano','descripcion'])$(k).value=x[k]||'';
  for(const k of kinds){media[k]=x[k]||{};$('file-'+k).value='';$('url-'+k).value=media[k].url||'';label(k)}
- $('titulo').textContent=x.wichi?'Editar entrada':'Nueva entrada';$('preview').hidden=true;say('');
+ $('titulo').textContent=x.wichi?'Editar entrada':'Nueva entrada';$('borrar').hidden=!drafts.some(d=>d.id===x.id);$('preview').hidden=true;say('');
 }
 function label(k){const v=media[k]||{};$('label-'+k).textContent=v.name||v.url||'Sin archivo'}
 function collect(){
@@ -99,6 +100,10 @@ for(const k of kinds){
  fs.append(document.createElement('br'),clear);$('medios').append(fs);
 }
 $('form').addEventListener('input',()=>$('preview').hidden=true);
+$('borrar').onclick=async()=>{
+ if(!current.id||!confirm('¿Eliminar este borrador de este navegador?'))return;
+ try{await dbOp('readwrite',s=>s.delete(current.id));await refresh();load({});say('Borrador eliminado.')}catch(e){say('No se pudo eliminar el borrador.')}
+};
 $('nuevo').onclick=()=>load({});
 $('form').onsubmit=async e=>{e.preventDefault();if(!$('form').reportValidity())return;
  try{await dbOp('readwrite',s=>s.put(collect()));await refresh();say('Borrador guardado en este navegador.')}catch(e){say('No se pudo guardar. Revisá el espacio disponible.')}};

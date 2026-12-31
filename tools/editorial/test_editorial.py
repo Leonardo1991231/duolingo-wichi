@@ -50,6 +50,12 @@ class EditorialTests(unittest.TestCase):
         self.assertEqual(len(catalog), 1)
         self.assertEqual(catalog[0]["castellano"], "otra traducción")
 
+    def test_remove_entry(self):
+        editorial.write_json(self.catalog, [self.entry, {"id": "dos"}])
+        with patch.object(editorial, "git", side_effect=lambda *a: "main" if a[0] == "branch" else ""):
+            self.assertTrue(editorial.remove_entry("uno")["published"])
+        self.assertEqual(editorial.read_json(self.catalog), [{"id": "dos"}])
+
     def test_failed_push_is_reported(self):
         def git(*args):
             if args[0] == "branch":
