@@ -13,3 +13,9 @@ El botón de publicación modifica la rama principal. Si GitHub rechaza el enví
 Los borradores quedan en `tools/editorial/.local`, únicamente en esa computadora. Cada archivo admite hasta 20 MB. Los archivos y las palabras publicados se incluyen en la aplicación, por lo que los videos grandes aumentan el tamaño de la descarga. También se admiten enlaces HTTPS directos y enlaces de YouTube para video. La pantalla **Catálogo editorial** se abre desde el diccionario.
 
 El editor es una herramienta local para quien tenga una copia del proyecto y pueda publicar en GitHub. No se distribuye como panel web compartido. Los aportes comunitarios existentes siguen su flujo habitual.
+
+## Preparar desde el celular
+
+Abrí la página `editorial/` de la web publicada de Wichí Fácil. Podés escribir una entrada, elegir fotos, audio o video y grabar audio si el navegador lo permite. Los borradores quedan en ese navegador. Usá **Exportar entrada** y compartí el archivo JSON con la persona que revisa el contenido.
+
+En el editor de la computadora, elegí **Importar borrador móvil**, revisá la vista previa y publicá cuando corresponda. La página móvil es un preparador local. No tiene acceso privado ni publica directamente en GitHub.
