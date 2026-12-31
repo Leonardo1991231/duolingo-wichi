@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preparar contenido · Wichí Fácil</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071b30;color:#edf6ff;font:16px system-ui,sans-serif}header,main{padding:16px;max-width:760px;margin:auto}header{background:#102941}h1,h2{margin:0 0 10px}p,small{color:#b9cede}section,fieldset{background:#112541;border:1px solid #365169;border-radius:14px;padding:14px;margin:12px 0}label{display:block;font-weight:600}input,textarea,button{font:inherit}input,textarea{display:block;width:100%;margin:6px 0 14px;padding:11px;border:1px solid #416078;border-radius:8px;background:#071b30;color:white}button{border:0;border-radius:9px;padding:11px 15px;background:#28c9b5;color:#072629;font-weight:650;cursor:pointer}button.alt{background:#29435e;color:white}button:disabled{opacity:.5} .row{display:flex;gap:8px;flex-wrap:wrap}img,video{max-width:100%;max-height:250px}audio{max-width:100%}#status{white-space:pre-wrap;color:#82e7d6}#lista button{margin:4px}fieldset{min-width:0} [hidden]{display:none!important}
+</style>
+<header><h1>Preparar contenido</h1><p>Wichí Fácil · Borradores en este dispositivo</p></header>
+<main>
+<p>Prepará una entrada y exportala para que el editor la revise. Esta página guarda los borradores en este navegador. La publicación se realiza desde el editor de la computadora.</p>
+<section><h2>Mis borradores</h2><div id="lista"></div><button class="alt" id="nuevo">Nueva entrada</button></section>
+<section>
+<h2 id="titulo">Nueva entrada</h2>
+<form id="form">
+<label>Palabra wichí<input id="wichi" maxlength="100" required></label>
+<label>Traducción al castellano<input id="castellano" maxlength="200" required></label>
+<label>Descripción o ejemplo<textarea id="descripcion" maxlength="1000" rows="3"></textarea></label>
+<div id="medios"></div>
+<div class="row">
+<button type="submit">Guardar borrador</button>
+<button type="button" class="alt" id="revisar">Vista previa</button>
+<button type="button" class="alt" id="exportar">Exportar entrada</button>
+</div>
+</form>
+<p id="status" role="status"></p>
+<section id="preview" hidden></section>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const kinds=['imagen','audio','video'];
+let current={},media={},drafts=[],recorder=null,recording=false;
+const say=t=>{$('status').textContent=t};
+const newId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+const db=new Promise((resolve,reject)=>{
+ const r=indexedDB.open('wichi-editorial',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('drafts',{keyPath:'id'});
+ r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+});
+async function dbOp(mode,fn){
+ const d=await db;
+ return new Promise((resolve,reject)=>{
+  const tx=d.transaction('drafts',mode),req=fn(tx.objectStore('drafts'));
+  tx.oncomplete=()=>resolve(req.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ });
+}
+async function refresh(){
+ drafts=await dbOp('readonly',s=>s.getAll());$('lista').replaceChildren();
+ if(!drafts.length){$('lista').textContent='Todavía no hay borradores.';return}
+ for(const x of drafts){
+  const b=document.createElement('button');b.className='alt';b.textContent=x.wichi||'Sin título';
+  b.onclick=()=>load(x);$('lista').append(b);
+ }
+}
+function load(x){
+ current={...x};media={};for(const k of ['wichi','castellano','descripcion'])$(k).value=x[k]||'';
+ for(const k of kinds){media[k]=x[k]||{};$('file-'+k).value='';$('url-'+k).value=media[k].url||'';label(k)}
+ $('titulo').textContent=x.wichi?'Editar entrada':'Nueva entrada';$('preview').hidden=true;say('');
+}
+function label(k){const v=media[k]||{};$('label-'+k).textContent=v.name||v.url||'Sin archivo'}
+function collect(){
+ const x={id:current.id||newId()};
+ for(const k of ['wichi','castellano','descripcion'])x[k]=$(k).value.trim();
+ for(const k of kinds)if(Object.keys(media[k]||{}).length)x[k]=media[k];
+ current=x;return x;
+}
+function readFile(k,f){
+ if(!f)return;
+ if(f.size>20*1024*1024){say('Cada archivo admite hasta 20 MB.');return}
+ const r=new FileReader();r.onload=()=>{media[k]={name:f.name,data:r.result};$('url-'+k).value='';label(k);$('preview').hidden=true;say('Archivo agregado.')};
+ r.onerror=()=>say('No se pudo leer el archivo.');r.readAsDataURL(f);
+}
+for(const k of kinds){
+ const fs=document.createElement('fieldset'),l=document.createElement('legend');l.textContent=k[0].toUpperCase()+k.slice(1);fs.append(l);
+ const file=document.createElement('input');file.type='file';file.id='file-'+k;file.accept={imagen:'.jpg,.jpeg,.png,.webp,.gif',audio:'.mp3,.wav,.m4a,.ogg,.aac,.webm,.mp4',video:'.mp4,.webm,.mov'}[k];
+ file.onchange=()=>readFile(k,file.files[0]);fs.append(file);
+ const url=document.createElement('input');url.id='url-'+k;url.placeholder='O enlace HTTPS';
+ url.oninput=()=>{media[k]=url.value.trim()?{url:url.value.trim()}:{};file.value='';label(k);$('preview').hidden=true};fs.append(url);
+ const info=document.createElement('small');info.id='label-'+k;fs.append(info);
+ if(k==='audio'){
+  const record=document.createElement('button');record.type='button';record.className='alt';record.textContent='Grabar audio';
+  record.onclick=async()=>{
+   if(recording){recorder.stop();return}
+   if(!navigator.mediaDevices||!window.MediaRecorder){say('La grabación no está disponible en este navegador. Podés elegir un archivo.');return}
+   try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    try{recorder=new MediaRecorder(stream)}catch(e){stream.getTracks().forEach(t=>t.stop());throw e}
+    const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());recording=false;record.textContent='Grabar audio';
+     const type=recorder.mimeType||'audio/webm';const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+     readFile('audio',new File(chunks,'grabacion.'+ext,{type}));};
+    recorder.start();recording=true;record.textContent='Detener grabación';say('Grabando…');
+   }catch(e){say('No se pudo usar el micrófono. Podés elegir un archivo de audio.')}
+  };fs.append(document.createElement('br'),record);
+ }
+ const clear=document.createElement('button');clear.type='button';clear.className='alt';clear.textContent='Quitar';
+ clear.onclick=()=>{media[k]={};file.value='';url.value='';label(k);$('preview').hidden=true};
+ fs.append(document.createElement('br'),clear);$('medios').append(fs);
+}
+$('form').addEventListener('input',()=>$('preview').hidden=true);
+$('nuevo').onclick=()=>load({});
+$('form').onsubmit=async e=>{e.preventDefault();if(!$('form').reportValidity())return;
+ try{await dbOp('readwrite',s=>s.put(collect()));await refresh();say('Borrador guardado en este navegador.')}catch(e){say('No se pudo guardar. Revisá el espacio disponible.')}};
+$('revisar').onclick=()=>{
+ if(!$('form').reportValidity())return;const x=collect(),p=$('preview');p.replaceChildren();
+ const h=document.createElement('h2');h.textContent=x.wichi+' · '+x.castellano;p.append(h);
+ const d=document.createElement('p');d.textContent=x.descripcion;p.append(d);
+ for(const k of kinds){const v=media[k]||{},src=v.data||v.url;if(!src)continue;
+  if(k==='video' && /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(src)){const a=document.createElement('a');a.href=src;a.target='_blank';a.rel='noopener';a.textContent='Abrir video';p.append(a);continue}
+  const el=document.createElement({imagen:'img',audio:'audio',video:'video'}[k]);el.src=src;if(k!=='imagen')el.controls=true;p.append(el)}
+ p.hidden=false;say('Revisá el contenido antes de exportar.');
+};
+$('exportar').onclick=()=>{
+ if(!$('form').reportValidity())return;
+ const blob=new Blob([JSON.stringify([collect()],null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='borrador-wichi.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);say('Archivo preparado para importar al editor de la computadora.');
+};
+load({});refresh().catch(()=>say('No se pudo abrir el almacenamiento de borradores.'));
+</script>
+</html>
