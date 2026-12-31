@@ -19,3 +19,9 @@ El editor es una herramienta local para quien tenga una copia del proyecto y pue
 Abrí la página `editorial/` de la web publicada de Wichí Fácil. Podés escribir una entrada, elegir fotos, audio o video y grabar audio si el navegador lo permite. Los borradores quedan en ese navegador. Usá **Exportar entrada** y compartí el archivo JSON con la persona que revisa el contenido.
 
 En el editor de la computadora, elegí **Importar borrador móvil**, revisá la vista previa y publicá cuando corresponda. La página móvil es un preparador local. No tiene acceso privado ni publica directamente en GitHub.
+
+## Corregir y retirar entradas
+
+En el editor local, seleccioná una entrada para corregirla y publicarla de nuevo. **Retirar del catálogo** elimina la entrada de la aplicación en la siguiente publicación. Los archivos multimedia quedan en el repositorio para conservar el historial. Podés quitar borradores locales con **Quitar borrador**. Si falla el envío, usá **Reintentar envío a GitHub** después de resolver el problema de conexión.
+
+En el preparador móvil también podés eliminar borradores del navegador. La gestión y publicación del catálogo siguen realizándose en el editor local.
