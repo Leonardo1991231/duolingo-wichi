@@ -277,14 +277,15 @@ class _VideosDocentesState extends State<_VideosDocentes> {
 class _RadiosLocales extends StatelessWidget {
   const _RadiosLocales();
 
-  static const _panel = Color(0xFF112541);
 
   Future<void> _abrir(BuildContext context, String url) async {
     final uri = Uri.parse(url);
     final abierto = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!abierto && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudo abrir la emisora. Intentá de nuevo más tarde.')),
+        const SnackBar(
+          content: Text('No se pudo abrir la emisora. Intentá de nuevo más tarde.'),
+        ),
       );
     }
   }
@@ -296,33 +297,139 @@ class _RadiosLocales extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFF15515B), Color(0xFF0E756D)]),
+              gradient: const LinearGradient(
+                colors: [Color(0xFF15515B), Color(0xFF0E756D)],
+              ),
               borderRadius: BorderRadius.circular(24),
             ),
-            child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(Icons.waves_rounded, size: 38, color: Color(0xFF9DF2E8)),
-              SizedBox(height: 12),
-              Text('Radio del norte', style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold)),
-              SizedBox(height: 5),
-              Text('Escuchá Radio Nacional Tartagal desde su reproductor oficial.', style: TextStyle(color: Colors.white70)),
-            ]),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.waves_rounded,
+                    size: 38, color: Color(0xFF9DF2E8)),
+                SizedBox(height: 12),
+                Text(
+                  'Radios de nuestra región',
+                  style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
+                ),
+                SizedBox(height: 5),
+                Text(
+                  'Voces del norte salteño y de la provincia del Chaco.',
+                  style: TextStyle(color: Colors.white70),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 18),
+
+          const Text(
+            'TARTAGAL',
+            style: TextStyle(
+              color: Color(0xFF9DF2E8),
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.5,
+            ),
+          ),
+          const SizedBox(height: 10),
+
           _RadioCard(
             nombre: 'Radio Nacional Tartagal',
             frecuencia: 'LRA 25 · AM 540 · FM 92.3',
-            descripcion: 'Emisora pública regional. Entrá al reproductor oficial de LRA 25.',
+            descripcion: 'Emisora pública regional del norte salteño.',
             icono: Icons.radio_rounded,
             colores: const [Color(0xFF14798A), Color(0xFF11506D)],
             boton: 'Escuchar en vivo',
-            onTap: () => _abrir(context, 'https://www.radionacional.com.ar/reproductor/reproductor_lra25_n2.php'),
+            onTap: () => _abrir(
+              context,
+              'https://www.radionacional.com.ar/reproductor/reproductor_lra25_n2.php',
+            ),
           ),
           const SizedBox(height: 14),
-          const Text('Necesitás conexión a internet para escuchar la transmisión.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFADBDD0), fontSize: 12)),
+
+          _RadioCard(
+            nombre: 'FM Alba',
+            frecuencia: 'FM 89.3 · Tartagal',
+            descripcion: 'Noticias, actualidad regional, entretenimiento y música.',
+            icono: Icons.radio_rounded,
+            colores: const [Color(0xFF247A55), Color(0xFF14533F)],
+            boton: 'Abrir sitio de la radio',
+            onTap: () => _abrir(context, 'https://fmalba.com.ar/'),
+          ),
+          const SizedBox(height: 20),
+
+          const Text(
+            'EMBARCACIÓN',
+            style: TextStyle(
+              color: Color(0xFF9DF2E8),
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.5,
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          _RadioCard(
+            nombre: 'Radio Panamericana',
+            frecuencia: 'FM 95.5 · Embarcación',
+            descripcion: 'Noticias locales, música y programación regional.',
+            icono: Icons.radio_rounded,
+            colores: const [Color(0xFFB07832), Color(0xFF75491E)],
+            boton: 'Escuchar en vivo',
+            onTap: () => _abrir(
+              context,
+              'https://panamericanaembarcacion.com.ar/envivo.php',
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          const Text(
+            'PROVINCIA DEL CHACO',
+            style: TextStyle(
+              color: Color(0xFF9DF2E8),
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.5,
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          _RadioCard(
+            nombre: 'Radio Nuestra Voz',
+            frecuencia: 'FM 88.7 · Resistencia',
+            descripcion: 'Radio educativa y comunitaria con transmisión por Kick.',
+            icono: Icons.diversity_3_rounded,
+            colores: const [Color(0xFF247A55), Color(0xFF14533F)],
+            boton: 'Ver transmisión en vivo',
+            onTap: () => _abrir(
+              context,
+              'https://nuestravozchaco.com/radio',
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          _RadioCard(
+            nombre: 'Radio Top',
+            frecuencia: 'FM 105.9 · Resistencia',
+            descripcion: 'Música, noticias y programación chaqueña.',
+            icono: Icons.music_note_rounded,
+            colores: const [Color(0xFF7652B5), Color(0xFF49347C)],
+            boton: 'Escuchar en vivo',
+            onTap: () => _abrir(
+              context,
+              'https://radiotopresistencia.com/',
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          const Text(
+            'Necesitás conexión a internet para escuchar las transmisiones.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Color(0xFFADBDD0),
+              fontSize: 12,
+            ),
+          ),
         ],
       );
 }
-
 class _RadioCard extends StatelessWidget {
   static const _panel = Color(0xFF112541);
   const _RadioCard({required this.nombre, required this.frecuencia, required this.descripcion, required this.icono, required this.colores, required this.boton, required this.onTap});
