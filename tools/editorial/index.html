@@ -8,7 +8,7 @@
 </style>
 <header><h1>Editor de Wichí Fácil</h1><small>Prepará, revisá y publicá el catálogo de aprendizaje.</small></header>
 <main>
-<section><h2>Contenido</h2><button id="nuevo">+ Nueva palabra</button><ul id="lista"></ul></section>
+<section><h2>Contenido</h2><button id="nuevo">+ Nueva palabra</button><p><label>Importar borrador móvil<input id="importar" type="file" accept=".json,application/json"></label></p><ul id="lista"></ul></section>
 <article>
 <h2 id="titulo">Nueva palabra</h2>
 <form id="form">
@@ -100,6 +100,15 @@ $('publicar').onclick=async()=>{if(!reviewed||!valid())return;
   if(r.published){drafts=drafts.filter(d=>d.id!==x.id);await api('/api/drafts',drafts);
    const v=await api('/api/catalog');published=v.published;list();load(published.find(d=>d.id===x.id)||x);message(r.message)}
  }catch(e){message(e.message)}finally{$('publicar').disabled=!reviewed}
+};
+$('importar').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const items=JSON.parse(await file.text());
+  if(!Array.isArray(items)||!items.length||items.some(x=>!x||typeof x.id!=='string'||typeof x.wichi!=='string'||typeof x.castellano!=='string'))throw Error('Archivo de borrador inválido.');
+  const merged=[...drafts];for(const x of items){const i=merged.findIndex(d=>d.id===x.id);if(i<0)merged.push(x);else merged[i]=x}
+  await api('/api/drafts',merged);drafts=merged;list();load(items[0]);message('Borrador importado. Revisalo antes de publicar.');
+ }catch(err){message(err.message)}finally{e.target.value=''}
 };
 api('/api/catalog').then(v=>{published=v.published;drafts=v.drafts;list();load({})}).catch(e=>message(e.message));
 </script>
