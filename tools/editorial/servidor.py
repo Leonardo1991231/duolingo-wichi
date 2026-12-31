@@ -17,7 +17,7 @@ LOCAL = HERE / ".local"
 DRAFT = LOCAL / "borradores.json"
 EXTENSIONS = {
     "imagen": {".jpg", ".jpeg", ".png", ".webp", ".gif"},
-    "audio": {".mp3", ".wav", ".m4a", ".ogg", ".aac"},
+    "audio": {".mp3", ".wav", ".m4a", ".ogg", ".aac", ".webm", ".mp4"},
     "video": {".mp4", ".webm", ".mov"},
 }
 LIMIT = 20 * 1024 * 1024
