@@ -6,33 +6,19 @@ import 'package:url_launcher/url_launcher.dart';
 import 'pantalla_perfil.dart';
 
 class PantallaComunidad extends StatelessWidget {
-  const PantallaComunidad({super.key, this.initialTab = 0});
-
-  final int initialTab;
+  const PantallaComunidad({super.key});
 
   static const _fondo = Color(0xFF071326);
 
   @override
-  Widget build(BuildContext context) => DefaultTabController(
-        length: 2,
-        initialIndex: initialTab,
-        child: Scaffold(
-          backgroundColor: _fondo,
-          appBar: AppBar(
-            title: const Text('Comunidad'),
-            backgroundColor: _fondo,
-            bottom: const TabBar(
-              tabs: [
-                Tab(icon: Icon(Icons.smart_display_rounded), text: 'Videos'),
-                Tab(icon: Icon(Icons.radio_rounded), text: 'Radios'),
-              ],
-            ),
-          ),
-          body: const TabBarView(
-            children: [_VideosDocentes(), _RadiosLocales()],
-          ),
-        ),
-      );
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: _fondo,
+    appBar: AppBar(
+      title: const Text('Comunidad'),
+      backgroundColor: _fondo,
+    ),
+    body: const _VideosDocentes(),
+  );
 }
 
 class _VideosDocentes extends StatefulWidget {
@@ -272,197 +258,4 @@ class _VideosDocentesState extends State<_VideosDocentes> {
       ],
     );
   }
-}
-
-class _RadiosLocales extends StatelessWidget {
-  const _RadiosLocales();
-
-
-  Future<void> _abrir(BuildContext context, String url) async {
-    final uri = Uri.parse(url);
-    final abierto = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!abierto && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No se pudo abrir la emisora. Intentá de nuevo más tarde.'),
-        ),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => ListView(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF15515B), Color(0xFF0E756D)],
-              ),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.waves_rounded,
-                    size: 38, color: Color(0xFF9DF2E8)),
-                SizedBox(height: 12),
-                Text(
-                  'Radios de nuestra región',
-                  style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 5),
-                Text(
-                  'Voces del norte salteño y de la provincia del Chaco.',
-                  style: TextStyle(color: Colors.white70),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-
-          const Text(
-            'TARTAGAL',
-            style: TextStyle(
-              color: Color(0xFF9DF2E8),
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.5,
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          _RadioCard(
-            nombre: 'Radio Nacional Tartagal',
-            frecuencia: 'LRA 25 · AM 540 · FM 92.3',
-            descripcion: 'Emisora pública regional del norte salteño.',
-            icono: Icons.radio_rounded,
-            colores: const [Color(0xFF14798A), Color(0xFF11506D)],
-            boton: 'Escuchar en vivo',
-            onTap: () => _abrir(
-              context,
-              'https://www.radionacional.com.ar/reproductor/reproductor_lra25_n2.php',
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          _RadioCard(
-            nombre: 'FM Alba',
-            frecuencia: 'FM 89.3 · Tartagal',
-            descripcion: 'Noticias, actualidad regional, entretenimiento y música.',
-            icono: Icons.radio_rounded,
-            colores: const [Color(0xFF247A55), Color(0xFF14533F)],
-            boton: 'Abrir sitio de la radio',
-            onTap: () => _abrir(context, 'https://fmalba.com.ar/'),
-          ),
-          const SizedBox(height: 20),
-
-          const Text(
-            'EMBARCACIÓN',
-            style: TextStyle(
-              color: Color(0xFF9DF2E8),
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.5,
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          _RadioCard(
-            nombre: 'Radio Panamericana',
-            frecuencia: 'FM 95.5 · Embarcación',
-            descripcion: 'Noticias locales, música y programación regional.',
-            icono: Icons.radio_rounded,
-            colores: const [Color(0xFFB07832), Color(0xFF75491E)],
-            boton: 'Escuchar en vivo',
-            onTap: () => _abrir(
-              context,
-              'https://panamericanaembarcacion.com.ar/envivo.php',
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          const Text(
-            'PROVINCIA DEL CHACO',
-            style: TextStyle(
-              color: Color(0xFF9DF2E8),
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.5,
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          _RadioCard(
-            nombre: 'Radio Nuestra Voz',
-            frecuencia: 'FM 88.7 · Resistencia',
-            descripcion: 'Radio educativa y comunitaria con transmisión por Kick.',
-            icono: Icons.diversity_3_rounded,
-            colores: const [Color(0xFF247A55), Color(0xFF14533F)],
-            boton: 'Ver transmisión en vivo',
-            onTap: () => _abrir(
-              context,
-              'https://nuestravozchaco.com/radio',
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          _RadioCard(
-            nombre: 'Radio Top',
-            frecuencia: 'FM 105.9 · Resistencia',
-            descripcion: 'Música, noticias y programación chaqueña.',
-            icono: Icons.music_note_rounded,
-            colores: const [Color(0xFF7652B5), Color(0xFF49347C)],
-            boton: 'Escuchar en vivo',
-            onTap: () => _abrir(
-              context,
-              'https://radiotopresistencia.com/',
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          const Text(
-            'Necesitás conexión a internet para escuchar las transmisiones.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Color(0xFFADBDD0),
-              fontSize: 12,
-            ),
-          ),
-        ],
-      );
-}
-class _RadioCard extends StatelessWidget {
-  static const _panel = Color(0xFF112541);
-  const _RadioCard({required this.nombre, required this.frecuencia, required this.descripcion, required this.icono, required this.colores, required this.boton, required this.onTap});
-  final String nombre;
-  final String frecuencia;
-  final String descripcion;
-  final IconData icono;
-  final List<Color> colores;
-  final String boton;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Card(
-        color: _panel,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Container(width: 54, height: 54, decoration: BoxDecoration(gradient: LinearGradient(colors: colores), borderRadius: BorderRadius.circular(17)), child: Icon(icono, color: Colors.white, size: 28)),
-              const SizedBox(width: 13),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(nombre, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 2),
-                Text(frecuencia, style: const TextStyle(color: Color(0xFF48D9C5), fontWeight: FontWeight.w600)),
-              ])),
-            ]),
-            const SizedBox(height: 12),
-            Text(descripcion, style: const TextStyle(color: Color(0xFFB7C7D8))),
-            const SizedBox(height: 14),
-            Align(alignment: Alignment.centerRight, child: FilledButton.tonalIcon(onPressed: onTap, icon: const Icon(Icons.open_in_new_rounded), label: Text(boton))),
-          ]),
-        ),
-      );
 }
