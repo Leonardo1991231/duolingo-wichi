@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/estado_asistente.dart';
 import '../quiz_data.dart';
+import '../services/experiencia_app.dart';
+import 'pantalla_contenido_configurado.dart';
 import '../widgets/zorro_asistente.dart';
 import 'pantalla_comunidad.dart';
 import 'pantalla_diccionario.dart';
@@ -12,136 +14,186 @@ import 'pantalla_wichi_media_player.dart';
 
 class NavegacionPrincipal extends StatefulWidget {
   const NavegacionPrincipal({super.key});
-
   @override
   State<NavegacionPrincipal> createState() => _NavegacionPrincipalState();
 }
 
 class _NavegacionPrincipalState extends State<NavegacionPrincipal> {
-  int _tab = 0;
-  final _claves = List<GlobalKey<NavigatorState>>.generate(
-    6,
-    (_) => GlobalKey<NavigatorState>(),
-  );
-  final _creadas = <bool>[true, false, false, false, false, false];
+  static const destinos = [
+    'inicio',
+    'aprender',
+    'jugar',
+    'comunidad',
+    'media',
+    'progreso',
+  ];
+  static const base = [
+    {'destino': 'inicio', 'nombre': 'Inicio', 'icono': 'inicio'},
+    {'destino': 'aprender', 'nombre': 'Aprender', 'icono': 'libro'},
+    {'destino': 'jugar', 'nombre': 'Jugar', 'icono': 'juego'},
+    {'destino': 'comunidad', 'nombre': 'Comunidad', 'icono': 'grupo'},
+    {'destino': 'media', 'nombre': 'Media', 'icono': 'radio'},
+    {'destino': 'progreso', 'nombre': 'Progreso', 'icono': 'progreso'},
+  ];
+  String _actual = 'inicio';
+  final _claves = <String, GlobalKey<NavigatorState>>{};
+  final _creadas = <String>{'inicio'};
+  final config = ExperienciaApp.instancia;
+
+  List<Map<String, dynamic>> get _menus =>
+      config.personalizada ? config.menus : base;
 
   @override
   void initState() {
     super.initState();
+    config.addListener(_actualizar);
     ContextoLocalZorro.cambiarSeccion = _irASeccion;
+  }
+
+  void _actualizar() {
+    if (!mounted) return;
+    setState(() {
+      if (!_menus.any((m) => m['destino'] == _actual)) _actual = 'inicio';
+      _creadas.add(_actual);
+    });
   }
 
   @override
   void dispose() {
+    config.removeListener(_actualizar);
     ContextoLocalZorro.cambiarSeccion = null;
     super.dispose();
   }
 
   void _irASeccion(int indice) {
-    if (indice < 0 || indice >= _claves.length) return;
-    if (indice == _tab) {
-      _claves[indice].currentState?.popUntil((route) => route.isFirst);
+    if (indice >= 0 && indice < destinos.length) _abrir(destinos[indice]);
+  }
+
+  void _abrir(String destino) {
+    if (!_menus.any((m) => m['destino'] == destino)) return;
+    if (_actual == destino) {
+      _claves[destino]?.currentState?.popUntil((r) => r.isFirst);
       return;
     }
-
     setState(() {
-      _creadas[indice] = true;
-      _tab = indice;
+      _creadas.add(destino);
+      _actual = destino;
     });
+    final indice = destinos.indexOf(destino);
+    if (indice < 0) return;
     ContextoLocalZorro.seccionActual = indice;
     if (indice == 0) {
       ContextoLocalZorro.entrarInicio();
       return;
     }
-
-    final seccion = switch (indice) {
-      1 => 'lecciones',
-      2 => 'juegos',
-      3 => 'comunidad',
-      4 => 'media',
-      _ => 'progreso',
-    };
+    final seccion = [
+      'inicio',
+      'lecciones',
+      'juegos',
+      'comunidad',
+      'media',
+      'progreso',
+    ][indice];
     ContextoLocalZorro.emitirEvento(
       EventoZorro.sectionOpened,
       detalle: seccion,
     );
   }
 
-  Widget _pantalla(int indice) => switch (indice) {
-    0 => const PantallaInicio(),
-    1 => const _Lecciones(),
-    2 => const PantallaJuegos(),
-    3 => const PantallaComunidad(),
-    4 => const PantallaWichiMediaPlayer(),
-    _ => const _Progreso(),
+  Widget _pantalla(String destino) => switch (destino) {
+    'inicio' =>
+      config.personalizada
+          ? PantallaInicioConfigurada(abrir: _abrir)
+          : const PantallaInicio(),
+    'aprender' =>
+      config.personalizada
+          ? const PantallaLeccionesConfiguradas()
+          : const _Lecciones(),
+    'jugar' => const PantallaJuegos(),
+    'comunidad' => const PantallaComunidad(),
+    'media' => const PantallaWichiMediaPlayer(),
+    'progreso' =>
+      config.personalizada
+          ? const PantallaProgresoConfigurado()
+          : const _Progreso(),
+    _ => PantallaPaginaConfigurada(id: destino.substring(7)),
   };
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Stack(
-      children: [
-        Positioned.fill(
-          child: IndexedStack(
-            index: _tab,
-            children: List<Widget>.generate(6, (indice) {
-              if (!_creadas[indice]) return const SizedBox.shrink();
-              return Navigator(
-                key: _claves[indice],
-                onGenerateRoute: (_) =>
-                    MaterialPageRoute<void>(builder: (_) => _pantalla(indice)),
-              );
-            }),
+  Widget build(BuildContext context) {
+    final menus = _menus;
+    final indice = menus.indexWhere((m) => m['destino'] == _actual);
+    final destinosNav = menus
+        .map(
+          (m) => NavigationDestination(
+            icon: Icon(ExperienciaApp.icono(m['icono'])),
+            label: m['nombre'].toString(),
           ),
-        ),
-        // Media necesita todo el espacio para las señales y sus controles.
-        if (_tab != 0 && _tab != 4)
-          const Positioned(
-            right: 8,
-            bottom: 10,
-            child: SafeArea(child: ZorroAsistente()),
+        )
+        .toList();
+    return Scaffold(
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: IndexedStack(
+              index: indice < 0 ? 0 : indice,
+              children: menus.map((m) {
+                final destino = m['destino'].toString();
+                if (!_creadas.contains(destino)) return const SizedBox.shrink();
+                return Navigator(
+                  key: _claves.putIfAbsent(
+                    destino,
+                    () => GlobalKey<NavigatorState>(),
+                  ),
+                  onGenerateRoute: (_) => MaterialPageRoute<void>(
+                    builder: (_) => ListenableBuilder(
+                      listenable: config,
+                      builder: (_, __) => _pantalla(destino),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
           ),
-      ],
-    ),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: _tab,
-      backgroundColor: const Color(0xFF10243D),
-      indicatorColor: const Color(0xFF17405A),
-      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      onDestinationSelected: _irASeccion,
-      destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home_rounded),
-          label: 'Inicio',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.menu_book_outlined),
-          selectedIcon: Icon(Icons.menu_book_rounded),
-          label: 'Aprender',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.sports_esports_outlined),
-          selectedIcon: Icon(Icons.sports_esports_rounded),
-          label: 'Jugar',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.groups_outlined),
-          selectedIcon: Icon(Icons.groups_rounded),
-          label: 'Comunidad',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.radio_outlined),
-          selectedIcon: Icon(Icons.radio),
-          label: 'Media',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.donut_large_outlined),
-          selectedIcon: Icon(Icons.donut_large_rounded),
-          label: 'Progreso',
-        ),
-      ],
-    ),
-  );
+          if (_actual != 'inicio' && _actual != 'media')
+            const Positioned(
+              right: 8,
+              bottom: 10,
+              child: SafeArea(child: ZorroAsistente()),
+            ),
+        ],
+      ),
+      bottomNavigationBar: menus.length <= 6
+          ? NavigationBar(
+              selectedIndex: indice < 0 ? 0 : indice,
+              backgroundColor: const Color(0xFF10243D),
+              indicatorColor: const Color(0xFF17405A),
+              onDestinationSelected: (i) =>
+                  _abrir(menus[i]['destino'].toString()),
+              destinations: destinosNav,
+            )
+          : SafeArea(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final m in menus)
+                      TextButton.icon(
+                        onPressed: () => _abrir(m['destino'].toString()),
+                        icon: Icon(ExperienciaApp.icono(m['icono'])),
+                        label: Text(m['nombre'].toString()),
+                        style: TextButton.styleFrom(
+                          foregroundColor: m['destino'] == _actual
+                              ? config.acento
+                              : null,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+    );
+  }
 }
 
 class _Lecciones extends StatelessWidget {

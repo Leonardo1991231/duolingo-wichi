@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'firebase_options.dart';
 import 'quiz_data.dart';
+import 'services/experiencia_app.dart';
 import 'screens/pantalla_bienvenida.dart';
 import 'widgets/zorro_asistente.dart';
 import 'widgets/aviso_actualizacion.dart';
@@ -20,6 +21,7 @@ Future<void> main() async {
       debugPrint('No se pudo sincronizar el progreso con Firebase: $error');
     }
   }
+  ExperienciaApp.instancia.escuchar();
   runApp(const WichiFacilApp());
 }
 
@@ -28,21 +30,25 @@ class WichiFacilApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      navigatorKey: zorroNavigatorKey,
-      debugShowCheckedModeBanner: false,
-      title: 'Wichí Fácil',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF20C9B5),
-          brightness: Brightness.dark,
+    return ListenableBuilder(
+      listenable: ExperienciaApp.instancia,
+      builder: (context, _) => MaterialApp(
+        navigatorKey: zorroNavigatorKey,
+        debugShowCheckedModeBanner: false,
+        title: (ExperienciaApp.instancia.datos?['nombreApp'] ?? 'Wichí Fácil')
+            .toString(),
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: ExperienciaApp.instancia.acento,
+            brightness: Brightness.dark,
+          ),
+          scaffoldBackgroundColor: const Color(0xFF071B30),
+          useMaterial3: true,
         ),
-        scaffoldBackgroundColor: const Color(0xFF071B30),
-        useMaterial3: true,
-      ),
-      home: AvisoAlIniciar(
-        navegador: zorroNavigatorKey,
-        child: const PantallaBienvenida(),
+        home: AvisoAlIniciar(
+          navegador: zorroNavigatorKey,
+          child: const PantallaBienvenida(),
+        ),
       ),
     );
   }

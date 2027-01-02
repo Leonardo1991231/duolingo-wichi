@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "acento": "#20c9b5",
+  "menus": [
+    {
+      "destino": "inicio",
+      "nombre": "Inicio",
+      "icono": "inicio",
+      "visible": true
+    },
+    {
+      "destino": "aprender",
+      "nombre": "Aprender",
+      "icono": "libro",
+      "visible": true
+    },
+    {
+      "destino": "jugar",
+      "nombre": "Jugar",
+      "icono": "juego",
+      "visible": true
+    },
+    {
+      "destino": "comunidad",
+      "nombre": "Comunidad",
+      "icono": "grupo",
+      "visible": true
+    },
+    {
+      "destino": "media",
+      "nombre": "Media",
+      "icono": "radio",
+      "visible": true
+    },
+    {
+      "destino": "progreso",
+      "nombre": "Progreso",
+      "icono": "progreso",
+      "visible": true
+    }
+  ],
+  "lecciones": [
+    {
+      "id": "saludos",
+      "nombre": "Saludos básicos",
+      "descripcion": "Aprendé a saludar y presentarte.",
+      "progreso": "Módulo 1: Saludos",
+      "preguntas": [
+        {
+          "instruccion": "Selecciona la traducción correcta para:",
+          "texto": "Wityan",
+          "opciones": [
+            "Hola / Buenos días",
+            "Adiós",
+            "Perro",
+            "Agua"
+          ],
+          "correcta": "Hola / Buenos días",
+          "tipo": "multipleChoice",
+          "palabras": []
+        },
+        {
+          "instruccion": "Arma la traducción con las palabras disponibles:",
+          "texto": "Wityan",
+          "opciones": [],
+          "correcta": "Hola / Buenos días",
+          "tipo": "wordBank",
+          "palabras": [
+            "Hola",
+            "Buenos",
+            "días",
+            "Adiós",
+            "Agua"
+          ]
+        },
+        {
+          "instruccion": "¿El significado de esta palabra es correcto?",
+          "texto": "Nhiyuwílh = Arcoíris",
+          "opciones": [
+            "Verdadero",
+            "Falso"
+          ],
+          "correcta": "Verdadero",
+          "tipo": "trueFalse",
+          "palabras": []
+        }
+      ]
+    },
+    {
+      "id": "animales",
+      "nombre": "Animales del monte",
+      "descripcion": "Descubrí la fauna del Chaco.",
+      "progreso": "Módulo 2: Animales del Monte",
+      "preguntas": [
+        {
+          "instruccion": "Selecciona el significado correcto para el animal:",
+          "texto": "Asno",
+          "opciones": [
+            "Zorro",
+            "Burro",
+            "Gato",
+            "Yaguareté"
+          ],
+          "correcta": "Burro",
+          "tipo": "pictureChoice",
+          "palabras": []
+        }
+      ]
+    }
+  ],
+  "juegos": [
+    {
+      "id": "memoria",
+      "nombre": "Memoria de palabras",
+      "descripcion": "Encontrá las parejas y completá el tablero.",
+      "tipo": "memoria",
+      "parejas": [
+        [
+          "Wityan",
+          "Hola / Buenos días"
+        ],
+        [
+          "Nhiyuwílh",
+          "Arcoíris"
+        ],
+        [
+          "Asno",
+          "Burro"
+        ]
+      ]
+    },
+    {
+      "id": "saludos",
+      "nombre": "Saludos básicos",
+      "descripcion": "Tres preguntas para sumar puntos y estrellas.",
+      "tipo": "preguntas",
+      "progreso": "Juego: reto de saludos",
+      "preguntas": [
+        {
+          "instruccion": "Selecciona la traducción correcta para:",
+          "texto": "Wityan",
+          "opciones": [
+            "Hola / Buenos días",
+            "Adiós",
+            "Perro",
+            "Agua"
+          ],
+          "correcta": "Hola / Buenos días",
+          "tipo": "multipleChoice",
+          "palabras": []
+        },
+        {
+          "instruccion": "Arma la traducción con las palabras disponibles:",
+          "texto": "Wityan",
+          "opciones": [],
+          "correcta": "Hola / Buenos días",
+          "tipo": "wordBank",
+          "palabras": [
+            "Hola",
+            "Buenos",
+            "días",
+            "Adiós",
+            "Agua"
+          ]
+        },
+        {
+          "instruccion": "¿El significado de esta palabra es correcto?",
+          "texto": "Nhiyuwílh = Arcoíris",
+          "opciones": [
+            "Verdadero",
+            "Falso"
+          ],
+          "correcta": "Verdadero",
+          "tipo": "trueFalse",
+          "palabras": []
+        }
+      ]
+    },
+    {
+      "id": "orden",
+      "nombre": "Palabras en orden",
+      "descripcion": "Construí la traducción tocando cada palabra.",
+      "tipo": "preguntas",
+      "progreso": "Reto: palabras en orden",
+      "preguntas": [
+        {
+          "instruccion": "Arma la traducción con las palabras disponibles:",
+          "texto": "Wityan",
+          "opciones": [],
+          "correcta": "Hola / Buenos días",
+          "tipo": "wordBank",
+          "palabras": [
+            "Hola",
+            "Buenos",
+            "días",
+            "Adiós",
+            "Agua"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "animales",
+      "nombre": "Reto de animales",
+      "descripcion": "Probá lo que sabés sobre la fauna.",
+      "tipo": "preguntas",
+      "progreso": "Juego: reto de animales",
+      "preguntas": [
+        {
+          "instruccion": "Selecciona el significado correcto para el animal:",
+          "texto": "Asno",
+          "opciones": [
+            "Zorro",
+            "Burro",
+            "Gato",
+            "Yaguareté"
+          ],
+          "correcta": "Burro",
+          "tipo": "pictureChoice",
+          "palabras": []
+        }
+      ]
+    }
+  ],
+  "paginas": []
+}

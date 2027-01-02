@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 import '../quiz_data.dart';
 
 class PantallaJuegoInfantil extends StatefulWidget {
-  const PantallaJuegoInfantil({super.key});
+  final List<(String, String)>? parejas;
+  const PantallaJuegoInfantil({super.key, this.parejas});
 
   @override
   State<PantallaJuegoInfantil> createState() => _PantallaJuegoInfantilState();
@@ -19,11 +20,13 @@ class _PantallaJuegoInfantilState extends State<PantallaJuegoInfantil> {
   bool _finalizando = false;
   Timer? _temporizadorVolteo;
 
-  final List<(String, String)> _pares = [
-    ('Wityan', 'Hola / Buenos días'),
-    ('Nhiyuwílh', 'Arcoíris'),
-    ('Asno', 'Burro'),
-  ];
+  List<(String, String)> get _pares =>
+      widget.parejas ??
+      [
+        ('Wityan', 'Hola / Buenos días'),
+        ('Nhiyuwílh', 'Arcoíris'),
+        ('Asno', 'Burro'),
+      ];
 
   @override
   void initState() {
@@ -47,7 +50,10 @@ class _PantallaJuegoInfantilState extends State<PantallaJuegoInfantil> {
   }
 
   void _alTocarTarjeta(int index) {
-    if (_bloquearInteraccion || _tarjetas[index].estaVolteada || _tarjetas[index].estaEmparejada) return;
+    if (_bloquearInteraccion ||
+        _tarjetas[index].estaVolteada ||
+        _tarjetas[index].estaEmparejada)
+      return;
     setState(() => _tarjetas[index].estaVolteada = true);
 
     if (_primerIndiceSeleccionado == null) {
@@ -112,7 +118,9 @@ class _PantallaJuegoInfantilState extends State<PantallaJuegoInfantil> {
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: const Text('¡Parejas completas!'),
-        content: const Text('Relacionaste las palabras con sus significados. Ganaste 30 estrellas.'),
+        content: const Text(
+          'Relacionaste las palabras con sus significados. Ganaste 30 estrellas.',
+        ),
         actions: [
           TextButton(
             onPressed: () {
@@ -134,82 +142,110 @@ class _PantallaJuegoInfantilState extends State<PantallaJuegoInfantil> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFF071326),
-        appBar: AppBar(
-          title: const Text('Memoria de palabras'),
-          backgroundColor: const Color(0xFF071326),
-        ),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text('Uní cada palabra con su significado.', style: TextStyle(color: Color(0xFFB8CAD8))),
-                  ),
-                  Chip(
-                    avatar: const Icon(Icons.auto_awesome_rounded, size: 18),
-                    label: Text(_paresEncontrados.toString() + ' / ' + _pares.length.toString()),
-                  ),
-                ],
+    backgroundColor: const Color(0xFF071326),
+    appBar: AppBar(
+      title: const Text('Memoria de palabras'),
+      backgroundColor: const Color(0xFF071326),
+    ),
+    body: Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+          child: Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Uní cada palabra con su significado.',
+                  style: TextStyle(color: Color(0xFFB8CAD8)),
+                ),
               ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 15,
-                    mainAxisSpacing: 15,
-                  ),
-                  itemCount: _tarjetas.length,
-                  itemBuilder: (context, index) {
-                    final tarjeta = _tarjetas[index];
-                    final visible = tarjeta.estaVolteada || tarjeta.estaEmparejada;
-                    final colores = tarjeta.estaEmparejada
-                        ? const [Color(0xFF168F83), Color(0xFF146D78)]
-                        : visible
-                            ? const [Color(0xFF188B9B), Color(0xFF176A9A)]
-                            : const [Color(0xFF1B3555), Color(0xFF244D70)];
-                    return Semantics(
-                      button: true,
-                      label: visible ? tarjeta.palabra : 'Tarjeta oculta',
-                      child: GestureDetector(
-                        onTap: () => _alTocarTarjeta(index),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(colors: colores, begin: Alignment.topLeft, end: Alignment.bottomRight),
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: visible ? const Color(0xFF4BE0CB) : Colors.white12, width: visible ? 2 : 1),
-                            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 12, offset: Offset(0, 5))],
+              Chip(
+                avatar: const Icon(Icons.auto_awesome_rounded, size: 18),
+                label: Text(
+                  _paresEncontrados.toString() +
+                      ' / ' +
+                      _pares.length.toString(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: GridView.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 15,
+                mainAxisSpacing: 15,
+              ),
+              itemCount: _tarjetas.length,
+              itemBuilder: (context, index) {
+                final tarjeta = _tarjetas[index];
+                final visible = tarjeta.estaVolteada || tarjeta.estaEmparejada;
+                final colores = tarjeta.estaEmparejada
+                    ? const [Color(0xFF168F83), Color(0xFF146D78)]
+                    : visible
+                    ? const [Color(0xFF188B9B), Color(0xFF176A9A)]
+                    : const [Color(0xFF1B3555), Color(0xFF244D70)];
+                return Semantics(
+                  button: true,
+                  label: visible ? tarjeta.palabra : 'Tarjeta oculta',
+                  child: GestureDetector(
+                    onTap: () => _alTocarTarjeta(index),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: colores,
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                          color: visible
+                              ? const Color(0xFF4BE0CB)
+                              : Colors.white12,
+                          width: visible ? 2 : 1,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 12,
+                            offset: Offset(0, 5),
                           ),
-                          child: Center(
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 180),
-                              child: FittedBox(
-                                key: ValueKey(visible ? tarjeta.palabra : 'oculta'),
-                                fit: BoxFit.scaleDown,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(10),
-                                  child: Text(
-                                    visible ? tarjeta.palabra : '✦',
-                                    style: TextStyle(fontSize: visible ? 20 : 34, fontWeight: FontWeight.bold, color: visible ? Colors.white : const Color(0xFF62DFD0)),
-                                  ),
+                        ],
+                      ),
+                      child: Center(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 180),
+                          child: FittedBox(
+                            key: ValueKey(visible ? tarjeta.palabra : 'oculta'),
+                            fit: BoxFit.scaleDown,
+                            child: Padding(
+                              padding: const EdgeInsets.all(10),
+                              child: Text(
+                                visible ? tarjeta.palabra : '✦',
+                                style: TextStyle(
+                                  fontSize: visible ? 20 : 34,
+                                  fontWeight: FontWeight.bold,
+                                  color: visible
+                                      ? Colors.white
+                                      : const Color(0xFF62DFD0),
                                 ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
+                    ),
+                  ),
+                );
+              },
             ),
-          ],
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
