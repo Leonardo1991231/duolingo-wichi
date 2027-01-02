@@ -43,7 +43,9 @@ jobs:
         run: flutter pub get
 
       - name: Compilar APK de lanzamiento
-        run: flutter build apk --release --build-number=$((GITHUB_RUN_NUMBER + 100))
+        run: |
+          echo "WICHI_BUILD_NUMBER=$((GITHUB_RUN_NUMBER + 100))" >> "$GITHUB_ENV"
+          flutter build apk --release --build-number=$((GITHUB_RUN_NUMBER + 100)) --dart-define=WICHI_BUILD_NUMBER=$((GITHUB_RUN_NUMBER + 100))
 
       - name: Guardar APK como artefacto temporal
         uses: actions/upload-artifact@v4
@@ -59,7 +61,7 @@ jobs:
           APK_PATH: build/app/outputs/flutter-apk/app-release.apk
           RELEASE_TITLE: Wichí Fácil para Android
         run: |
-          RELEASE_NOTES="APK Android de Wichí Fácil. Versión de compilación ${GITHUB_RUN_NUMBER}, generada automáticamente desde main."
+          RELEASE_NOTES=$(printf 'APK Android de Wichí Fácil. Compilación %s.\n\n<!-- wichi-android-version-code:%s -->' "$WICHI_BUILD_NUMBER" "$WICHI_BUILD_NUMBER")
           if gh release view android-latest >/dev/null 2>&1; then
             gh release upload android-latest "$APK_PATH" --clobber
             gh release edit android-latest --title "$RELEASE_TITLE" --notes "$RELEASE_NOTES" --latest
