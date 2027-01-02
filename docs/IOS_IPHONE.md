@@ -9,7 +9,7 @@ Al terminar, descarga el artefacto `wichi-facil-ios-sin-firmar` desde la ejecuci
 ## Instalar con Xcode
 
 1. En un Mac con Xcode y Flutter, abre el proyecto y ejecuta `flutter pub get`.
-2. Abre `ios/Runner.xcworkspace` en Xcode. Si el proyecto utiliza CocoaPods y faltan dependencias, ejecuta `pod install` dentro de `ios`.
+2. Abre `ios/Runner.xcworkspace` en Xcode. Ejecuta `pod install` dentro de `ios` antes de abrirlo. El proyecto utiliza CocoaPods para resolver las dependencias de Firebase y Google Sign-In en iOS.
 3. Selecciona el proyecto Runner y su equipo de Apple en **Signing & Capabilities**. El identificador de paquete debe coincidir con el registrado para la app.
 4. Selecciona el iPhone conectado y ejecuta la app. Para distribuirla mediante TestFlight, crea un archivo con **Product > Archive** y utiliza **Distribute App > App Store Connect** con una cuenta habilitada.
 
