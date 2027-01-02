@@ -464,13 +464,6 @@ class _PantallaInicioState extends State<PantallaInicio> {
                     colores: const [Color(0xFF187CA1), Color(0xFF25B5A0)],
                     alTocar: () => _abrirExperiencia(const PantallaComunidad()),
                   ),
-                  _tarjetaExperiencia(
-                    titulo: 'Radios',
-                    detalle: 'Voces del norte',
-                    icono: Icons.radio_rounded,
-                    colores: const [Color(0xFFE08A42), Color(0xFFD55361)],
-                    alTocar: () => _abrirExperiencia(const PantallaComunidad(initialTab: 1)),
-                  ),
                 ],
               ),
             ),
