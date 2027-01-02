@@ -1,0 +1,52 @@
+name: Compilar iPhone sin firma
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Compilar iOS sin firma
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v7
+
+      - name: Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Mostrar versiones
+        run: |
+          flutter --version
+          xcodebuild -version
+
+      - name: Descargar dependencias
+        run: flutter pub get
+
+      - name: Compilar para iPhone sin firma
+        run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+
+      - name: Comprimir aplicación
+        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app build/ios/Wichi-Facil-iOS-sin-firmar.zip
+
+      - name: Guardar aplicación sin firmar
+        uses: actions/upload-artifact@v4
+        with:
+          name: wichi-facil-ios-sin-firmar
+          path: build/ios/Wichi-Facil-iOS-sin-firmar.zip
+          if-no-files-found: error
+          retention-days: 14
