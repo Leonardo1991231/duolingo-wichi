@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player/video_player.dart';
 
-import 'package:duolingo_wichi/widgets/media/visor_canales_android.dart';
+import 'package:duolingo_wichi/widgets/media/visor_canales_movil.dart';
 
 class ControladorPrueba extends VideoPlayerController {
   ControladorPrueba(Uri uri) : super.networkUrl(uri);
@@ -22,6 +24,7 @@ class ControladorPrueba extends VideoPlayerController {
   @override
   Future<void> dispose() async {
     liberado = true;
+    await super.dispose();
   }
 }
 
@@ -40,7 +43,7 @@ void main() {
       final controladores = <ControladorPrueba>[];
       await tester.pumpWidget(
         MaterialApp(
-          home: VisorCanalesAndroid(
+          home: VisorCanalesMovil(
             canales: const [
               (nombre: 'Uno', url: 'https://example.invalid/uno.m3u8'),
             ],
@@ -100,7 +103,7 @@ void main() {
     final controladores = <ControladorPrueba>[];
     await tester.pumpWidget(
       MaterialApp(
-        home: VisorCanalesAndroid(
+        home: VisorCanalesMovil(
           canales: const [
             (nombre: 'Uno', url: 'https://example.invalid/uno.m3u8'),
             (nombre: 'Sin enlace', url: ''),
@@ -126,5 +129,60 @@ void main() {
     await tester.pump();
     expect(find.text('Uno'), findsWidgets);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('iPhone oculta y restaura las barras del sistema', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final llamadas = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        llamadas.add(call);
+        return null;
+      },
+    );
+    try {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: VisorCanalesMovil(
+            canales: const [
+              (nombre: 'Uno', url: 'https://example.invalid/uno.m3u8'),
+            ],
+            indiceInicial: 0,
+            crearControlador: ControladorPrueba.new,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byTooltip('Pantalla completa'));
+      await tester.pump();
+      expect(
+        llamadas.any(
+          (c) =>
+              c.method == 'SystemChrome.setEnabledSystemUIOverlays' &&
+              (c.arguments as List).isEmpty,
+        ),
+        isTrue,
+      );
+      await tester.tap(find.byTooltip('Salir de pantalla completa'));
+      await tester.pump();
+      expect(
+        llamadas.any(
+          (c) =>
+              c.method == 'SystemChrome.setEnabledSystemUIOverlays' &&
+              (c.arguments as List).isNotEmpty,
+        ),
+        isTrue,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    } finally {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      );
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 }

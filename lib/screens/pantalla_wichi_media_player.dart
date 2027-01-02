@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -327,7 +328,11 @@ class _PantallaWichiMediaPlayerState extends State<PantallaWichiMediaPlayer>
 
     if (!mounted) return;
 
-    Navigator.of(context).push(
+    Navigator.of(
+      context,
+      rootNavigator: !kIsWeb && (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS),
+    ).push(
       MaterialPageRoute(
         builder: (_) => VisorCanales(
           canales: documentos.map((d) => CanalTV(

@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform, visibleForTesting;
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -7,9 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
-/// Visor Android que conserva el controlador al cambiar de tamaño.
-class VisorCanalesAndroid extends StatefulWidget {
-  const VisorCanalesAndroid({
+/// Visor móvil que conserva el controlador al cambiar de tamaño.
+class VisorCanalesMovil extends StatefulWidget {
+  const VisorCanalesMovil({
     super.key,
     required this.canales,
     required this.indiceInicial,
@@ -23,10 +24,10 @@ class VisorCanalesAndroid extends StatefulWidget {
   final VideoPlayerController Function(Uri)? crearControlador;
 
   @override
-  State<VisorCanalesAndroid> createState() => _VisorCanalesAndroidState();
+  State<VisorCanalesMovil> createState() => _VisorCanalesMovilState();
 }
 
-class _VisorCanalesAndroidState extends State<VisorCanalesAndroid> {
+class _VisorCanalesMovilState extends State<VisorCanalesMovil> {
   late int _indice;
   VideoPlayerController? _controlador;
   Timer? _temporizador;
@@ -115,7 +116,14 @@ class _VisorCanalesAndroidState extends State<VisorCanalesAndroid> {
   }
 
   Future<void> _restaurar({required bool liberar}) async {
-    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.manual,
+        overlays: SystemUiOverlay.values,
+      );
+    } else {
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    }
     await SystemChrome.setPreferredOrientations(
       liberar ? [] : [DeviceOrientation.portraitUp],
     );
@@ -131,7 +139,16 @@ class _VisorCanalesAndroidState extends State<VisorCanalesAndroid> {
           DeviceOrientation.landscapeLeft,
           DeviceOrientation.landscapeRight,
         ]);
-        await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+        if (defaultTargetPlatform == TargetPlatform.iOS) {
+          await SystemChrome.setEnabledSystemUIMode(
+            SystemUiMode.manual,
+            overlays: [],
+          );
+        } else {
+          await SystemChrome.setEnabledSystemUIMode(
+            SystemUiMode.immersiveSticky,
+          );
+        }
       } else {
         await _restaurar(liberar: false);
       }

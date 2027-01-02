@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 
 import 'pantalla_completa.dart';
-import 'visor_canales_android.dart';
+import 'visor_canales_movil.dart';
 import 'reproductor_tv.dart';
 
 class CanalTV {
@@ -66,8 +66,9 @@ class _VisorCanalesState extends State<VisorCanales> {
 
   @override
   Widget build(BuildContext context) {
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return VisorCanalesAndroid(
+    if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS)) {
+      return VisorCanalesMovil(
         canales: widget.canales
             .map((c) => (nombre: c.nombre, url: c.url))
             .toList(),
