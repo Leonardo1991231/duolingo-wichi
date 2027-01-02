@@ -6,12 +6,11 @@ import 'firebase_options.dart';
 import 'quiz_data.dart';
 import 'screens/pantalla_bienvenida.dart';
 import 'widgets/zorro_asistente.dart';
+import 'widgets/aviso_actualizacion.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final usuario = FirebaseAuth.instance.currentUser;
   await PerfilUsuario.cargarProgreso(userId: usuario?.uid);
   if (usuario != null) {
@@ -41,7 +40,10 @@ class WichiFacilApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFF071B30),
         useMaterial3: true,
       ),
-      home: const PantallaBienvenida(),
+      home: AvisoAlIniciar(
+        navegador: zorroNavigatorKey,
+        child: const PantallaBienvenida(),
+      ),
     );
   }
 }
